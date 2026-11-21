@@ -104,8 +104,14 @@ int main( int argc, char** argv )
 			printf( "Ctx %p, Baud Rate %d\n", ctx, newBaud );
 		}
 
-		ReadData( ctx, newAddr, newBaud, type, vsdOperation, vsdValue );
-
+		if ( type == 14 && newBaud != oldBaud )
+		{
+			printf( "\nPower cycle the device (baud rate change not supported)\n" );
+		}
+		else
+		{
+			ReadData( ctx, newAddr, newBaud, type, vsdOperation, vsdValue );
+		}
 
 		modbus_free( ctx );
 		ctx = NULL;
@@ -113,9 +119,9 @@ int main( int argc, char** argv )
 	else
 	{
 		printf( "Usage: '%s <com_port> <old_addr> <new_addr> <old_baud> <new_baud> <device_type> [vsd_op] [vsd_val]' to set comms parameters\n", argv[0] );
-		printf( "    where device_type: 0 Digital Input devices\n" );
-		printf( "                       1 Digital Output devices\n" );
-		printf( "                       2 Voltage device and temperature devices\n" );
+		printf( "    where device_type: 0 Digital Input devices (Wellpro)\n" );
+		printf( "                       1 Digital Output devices (Wellpro)\n" );
+		printf( "                       2 Voltage device and temperature devices (Wellpro)\n" );
 		printf( "                       3 Thermocouple devices PD3064\n" );
 		printf( "                       4 HDL300 water level sensor\n" );
 		printf( "                       5 Rotary Encoder MT-5208 series\n" );
@@ -127,6 +133,8 @@ int main( int argc, char** argv )
 		printf( "                      11 PT113MB Load Cell Transmitter\n" );
 		printf( "                      12 HPT604 level sensor\n" );
 		printf( "                      13 HRS10 rain sensor\n" );
+		printf( "                      14 JXK-10 Current Sensor\n" );
+		printf( "                      15 CWT-DCVAM DC Voltage Acquisition Module\n" );
 		printf( "    optional   vsd_op: 1 forward\n");
 		printf( "                       2 backward\n");
 		printf( "                       3 forward jog\n");
@@ -252,6 +260,15 @@ int main( int argc, char** argv )
 // register 0x07D0 2 bytes, modbus address
 // retuster 0x07D1 2 bytes, baud rate (0=2400, 1=4800, 2=9600, 3=19200, 4=38400, 5=57600, 6=115200, 7=1200) 
 
+// JXK-10 current sensor - default address 0x01, 9600 baud
+// register 0x000E 2 bytes, current value, 2 decimal places
+// register 0x0004 2 bytes, address
+// register 0x0005 2 bytes, baud rate 0x30=4800, 0x60=9600, 0xC0=19200
+
+// CWT-DCVAM DC voltage - default address 0x01, 9600 baud
+// register 0x0010 2 bytes, lo = baud/parity 0x00=9600, 0x03=4800, 0x04=9600, 0x06=19200 (N parity)
+//                          hi = address 0x01 - 0xf0
+
 void SetNewAddress( modbus_t *ctx, int oldAddr, int newAddr, int oldBaud, int newBaud, int type, int vsdOperation )
 {
 	bool bBaudOk = true;
@@ -263,6 +280,8 @@ void SetNewAddress( modbus_t *ctx, int oldAddr, int newAddr, int oldBaud, int ne
 	int modBaudHDHK = 0;
 	int modBaudHPT604 = 0;
 	int modBaudHRS10 = 0;
+	int modBaudJXK10 = 0;
+	int modBaudCWT = 0;
 	int reg;
 
 	// check the baud rate
@@ -278,6 +297,8 @@ void SetNewAddress( modbus_t *ctx, int oldAddr, int newAddr, int oldBaud, int ne
 		modBaudHDHK = 3;
 		modBaudHPT604 = 2;
 		modBaudHRS10 = 1;
+		modBaudJXK10 = 0x30;
+		modBaudCWT = 0x03;
 		break;
 	case 9600:		// no baud rate change
 		modBaud = 2;
@@ -287,6 +308,8 @@ void SetNewAddress( modbus_t *ctx, int oldAddr, int newAddr, int oldBaud, int ne
 		modBaudHDHK = 0;
 		modBaudHPT604 = 1;
 		modBaudHRS10 = 2;
+		modBaudJXK10 = 0x60;
+		modBaudCWT = 0x04;
 		break;
 	case 19200:
 		modBaud = 3;
@@ -296,6 +319,8 @@ void SetNewAddress( modbus_t *ctx, int oldAddr, int newAddr, int oldBaud, int ne
 		modBaudHDHK = 5;
 		modBaudHPT604 = 0;
 		modBaudHRS10 = 3;
+		modBaudJXK10 = 0xc0;
+		modBaudCWT = 0x06;
 		break;
 	}
 
@@ -705,7 +730,7 @@ void SetNewAddress( modbus_t *ctx, int oldAddr, int newAddr, int oldBaud, int ne
 			{
 				printf( "Setting new address 0x%02x -> 0x%02x\n", oldAddr, newAddr );
 
-				// HPT604 modbus address is in register 0x0001
+				// HRS10
 				reg = 0x07D0;
 				if ( modbus_write_register( ctx, reg, newAddr ) == -1 )
 				{
@@ -739,6 +764,78 @@ void SetNewAddress( modbus_t *ctx, int oldAddr, int newAddr, int oldBaud, int ne
 				{
 					printf( "New baud rate %d set\n", newBaud );
 				}
+			}
+		}
+		else if ( type == 14 )
+		{	// JXK-10 current sensor
+
+			if ( newAddr != oldAddr )
+			{
+				printf( "Setting new address 0x%02x -> 0x%02x\n", oldAddr, newAddr );
+
+				// JXK-10 modbus address is in register 0x0004
+				reg = 0x0004;
+				if ( modbus_write_register( ctx, reg, newAddr ) == -1 )
+				{
+					printf( "Error: modbus_write_register(0x%x) failed: %s\n", reg, modbus_strerror(errno) );
+				}
+				else
+				{
+					printf( "New slave address 0x%02x set\n", newAddr );
+
+					if ( modbus_set_slave( ctx, newAddr ) == -1 )
+					{
+						printf( "Error: modbus_set_slave(%d) failed: %s\n", newAddr, modbus_strerror(errno) );
+					}
+				}
+			}
+			else
+			{
+				printf( "Warning: skip setting module address\n" );
+			}
+
+			if ( newBaud != oldBaud )
+			{
+				printf( "Setting new baud rate %d -> %d (%d)\n", oldBaud, newBaud, modBaudJXK10 );
+
+				reg = 0x0005;
+				if ( modbus_write_register( ctx, reg, modBaudJXK10 ) == -1 )
+				{
+					printf( "Error: modbus_write_register(0x%x) failed: %s\n", reg, modbus_strerror(errno) );
+				}
+				else
+				{
+					printf( "New baud rate %d set\n", newBaud );
+				}
+			}
+		}
+		else if ( type == 15 )
+		{	// CWT-DCVAM voltage
+
+			if ( newAddr != oldAddr || newBaud != oldBaud )
+			{
+				printf( "Setting new address 0x%02x -> 0x%02x, baud %d -> %d (%d)\n", oldAddr, newAddr, oldBaud, newBaud, modBaudCWT );
+
+				// CWT modbus address/baud is in register 0x0010
+				reg = 0x0010;
+				uint16_t uVal = modBaudCWT + (newAddr >> 8);
+				if ( modbus_write_register( ctx, reg, uVal ) == -1 )
+				{
+					printf( "Error: modbus_write_register(0x%x) failed: %s\n", reg, modbus_strerror(errno) );
+				}
+				else
+				{
+					printf( "New slave address 0x%02x set, new baud %d set\n", newAddr, newBaud );
+
+					if ( modbus_set_slave( ctx, newAddr ) == -1 )
+					{
+						printf( "Error: modbus_set_slave(%d) failed: %s\n", newAddr, modbus_strerror(errno) );
+					}
+				}
+			}
+			else
+			{
+				printf( "Warning: skip setting module address\n" );
 			}
 		}
 		else
@@ -1514,6 +1611,58 @@ void ReadData( modbus_t *ctx, int newAddr, int newBaud, int type, int vsdOperati
 			printf( "Read registers: 0x%02x (decimal)\n", ulInputs[0] );
 
 			printf( "Rain level %.1f mm\n", (double)ulInputs[0] / 10 );
+		}
+
+	}
+	else if ( type == 14 )
+	{	// JXK-10 current sensor
+		printf( "Setting slave addr to %d\n", newAddr );
+		if ( modbus_set_slave( ctx, newAddr ) == -1 )
+		{
+			printf( "Error: modbus_set_slave(%d) failed: %s\n", newAddr, modbus_strerror(errno) );
+		}
+
+		iLen = 2;
+		uint16_t ulInputs[iLen];
+
+		iLen = 1;
+		addr = 0x000E;	// current x 100
+		rc = modbus_read_registers( ctx, addr, iLen, ulInputs );
+		if ( rc == -1 )
+		{
+			printf( "Error: modbus_read_registers() failed: %s\n", modbus_strerror(errno) );
+		}
+		else
+		{
+			printf( "Read registers: 0x%02x (decimal)\n", ulInputs[0] );
+
+			printf( "Current %.2f A\n", (double)ulInputs[0] / 100 );
+		}
+
+	}
+	else if ( type == 15 )
+	{	// CWT-DCVAM voltage sensor
+		printf( "Setting slave addr to %d\n", newAddr );
+		if ( modbus_set_slave( ctx, newAddr ) == -1 )
+		{
+			printf( "Error: modbus_set_slave(%d) failed: %s\n", newAddr, modbus_strerror(errno) );
+		}
+
+		iLen = 16;
+		uint16_t ulInputs[iLen];
+
+		iLen = 1;
+		addr = 0x0000;	// voltage x 100
+		rc = modbus_read_registers( ctx, addr, iLen, ulInputs );
+		if ( rc == -1 )
+		{
+			printf( "Error: modbus_read_registers() failed: %s\n", modbus_strerror(errno) );
+		}
+		else
+		{
+			printf( "Read registers: 0x%02x 0x%02x 0x%02x 0x%02x(decimal)\n", ulInputs[0], ulInputs[1], ulInputs[2], ulInputs[3] );
+
+			printf( "Voltage %.2f V, %.2f V, %.2f V, %.2f V,\n", (double)ulInputs[0] / 100, (double)ulInputs[1] / 100, (double)ulInputs[2] / 100, (double)ulInputs[3] / 100 );
 		}
 
 	}

@@ -545,6 +545,10 @@ else if (isset($_POST['NewDeviceInfo']) || isset($_POST['UpdateDeviceInfo']))
     {
         $di_array['error_msg'] = sprintf("Device %s on address %d only has %d output channels", $device['de_Name'], $device['de_Address'], $device['de_NumInputs']);
     } 
+    else if ( $db->ReadDeviceInfoByName( $di_array['di_IOName'], $di_array['di_DeviceInfoNo'] ) )
+    {
+        $di_array['error_msg'] = sprintf( "A record with the name '%s' already exists, names must be unique", $di_array['di_IOName'] );
+    }
     else if (func_check_di_array($di_array)) 
     {
         $stime = func_convert_time($di_array['di_StartTime']);

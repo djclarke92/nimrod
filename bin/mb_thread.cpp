@@ -852,7 +852,7 @@ void CThread::Worker()
 							HandleTemperatureDevice( myDB, ctx, idx, bAllDead );
 						}
 					}
-					else if ( m_pmyDevices->GetDeviceType(idx) == E_DT_VOLTAGE )
+					else if ( m_pmyDevices->GetDeviceType(idx) == E_DT_VOLTAGE || m_pmyDevices->GetDeviceType(idx) == E_DT_CWT_DCVAM )
 					{
 						if ( m_pmyDevices->GetLastCheckedTimeMS(idx) + VOLTAGE_CHECK_PERIOD <= TimeNowMS() )
 						{	// only check voltage devices every 5 seconds
@@ -893,13 +893,13 @@ void CThread::Worker()
 								bAllDead = false;
 						}
 					}
-					else if ( m_pmyDevices->GetDeviceType(idx) == E_DT_HDHK_CURRENT )
+					else if ( m_pmyDevices->GetDeviceType(idx) == E_DT_HDHK_CURRENT || m_pmyDevices->GetDeviceType(idx) == E_DT_JXK10_CURRENT )
 					{
 						if ( m_pmyDevices->GetLastCheckedTimeMS(idx) + HDHK_CHECK_PERIOD <= TimeNowMS() )
 						{	// check HDHK devices every 0.5 seconds
 							m_pmyDevices->SetLastCheckedTimeMS( idx, TimeNowMS() );
 
-							HandleHDHKDevice( myDB, ctx, idx, bAllDead );
+							HandleCurrentDevice( myDB, ctx, idx, bAllDead );
 
 							if ( !m_pmyDevices->GetAlwaysPoweredOn(idx) )
 								bAllDead = false;
@@ -4381,6 +4381,8 @@ void CThread::HandleVSDPwrElectDevice( CMysql& myDB, modbus_t* ctx, const int id
 }
 
 
+// analog voltage
+// CWT-DCVAM 16 channel
 void CThread::HandleVoltageDevice( CMysql& myDB, modbus_t* ctx, const int idx, bool& bAllDead )
 {
 	int iChannel;
@@ -4390,7 +4392,10 @@ void CThread::HandleVoltageDevice( CMysql& myDB, modbus_t* ctx, const int idx, b
 	int iLoop;
 	int iRetry = 3;
 
-	addr = 0x00;
+	if ( m_pmyDevices->GetDeviceType(idx) == E_DT_CWT_DCVAM )
+		addr = 0x0020;	// ??
+	else
+		addr = 0x00;
 	for ( iLoop = 0; iLoop < iRetry; iLoop++ )
 	{
 		rc = modbus_read_registers( ctx, addr, m_pmyDevices->GetNumInputs(idx), m_pmyDevices->GetNewData(idx) );
@@ -4596,7 +4601,8 @@ void CThread::HandleSHTDevice( CMysql& myDB, modbus_t* ctx, const int idx, bool&
 }
 
 // HDHK 8Ch current meter
-void CThread::HandleHDHKDevice( CMysql& myDB, modbus_t* ctx, const int idx, bool& bAllDead )
+// JXK-10 DC current sensor, 1 channel
+void CThread::HandleCurrentDevice( CMysql& myDB, modbus_t* ctx, const int idx, bool& bAllDead )
 {
 	int iChannel;
 	int rc;
@@ -4605,7 +4611,10 @@ void CThread::HandleHDHKDevice( CMysql& myDB, modbus_t* ctx, const int idx, bool
 	int iLoop;
 	int iRetry = 3;
 
-	addr = 0x0008;
+	if ( m_pmyDevices->GetDeviceType(idx) == E_DT_HDHK_CURRENT)
+		addr = 0x0008;
+	else
+		addr = 0x000e;	// JXK-10
 	for ( iLoop = 0; iLoop < iRetry; iLoop++ )
 	{
 		rc = modbus_read_registers( ctx, addr, m_pmyDevices->GetNumInputs(idx), m_pmyDevices->GetNewData(idx) );

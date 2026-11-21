@@ -410,6 +410,7 @@ const double CMyDevice::CalcVoltage( const int iChannel, const bool bNew )
 }
 
 // HDHK current meter
+// JXK-10 current sensor
 const double CMyDevice::CalcCurrent( const int iChannel, const bool bNew )
 {
 	double dVal = 0.0;
@@ -983,6 +984,7 @@ const bool CMyDevice::LinkTestPassed( const int iLinkChannel, const char* szLink
 			break;
 
 		case E_DT_VOLTAGE:
+		case E_DT_CWT_DCVAM:
 			dVal = CalcVoltage( iLinkChannel, true );
 			bRc = TestValue( szLinkTest, dLinkValue, dVal, bInvertState );
 			break;
@@ -998,6 +1000,7 @@ const bool CMyDevice::LinkTestPassed( const int iLinkChannel, const char* szLink
 			break;
 
 		case E_DT_LEVEL_HDL:
+		case E_DT_LEVEL_HPT:
 			dVal = CalcLevel( iLinkChannel, true );
 			bRc = TestValue( szLinkTest, dLinkValue, dVal, bInvertState );
 			break;
@@ -1013,6 +1016,7 @@ const bool CMyDevice::LinkTestPassed( const int iLinkChannel, const char* szLink
 			break;
 
 		case E_DT_HDHK_CURRENT:
+		case E_DT_JXK10_CURRENT:
 			dVal = CalcCurrent( iLinkChannel, true );
 			bRc = TestValue( szLinkTest, dLinkValue, dVal, bInvertState );
 			break;
@@ -3163,6 +3167,48 @@ const char* CDeviceList::GetEventTypeDesc( const enum E_EVENT_TYPE eType )
 		break;
 	case E_ET_LEVEL:			// 9:	level
 		snprintf( szBuf, sizeof(szBuf), "Level" );
+		break;
+	case E_ET_ROTARY_ENC:		// 10:	rotary encode
+		snprintf( szBuf, sizeof(szBuf), "Encoder" );
+		break;
+	case E_ET_CURRENT:			// 11:	current
+		snprintf( szBuf, sizeof(szBuf), "Current" );
+		break;
+	case E_ET_FREQUENCY:			// 12:	frequency
+		snprintf( szBuf, sizeof(szBuf), "Frequency" );
+		break;
+	case E_ET_POWERFACTOR:		// 13:	power factor
+		snprintf( szBuf, sizeof(szBuf), "Power Factor" );
+		break;
+	case E_ET_POWER:				// 14:	power
+		snprintf( szBuf, sizeof(szBuf), "Power" );
+		break;
+	case E_ET_CARDREADER:		// 15: 	card reader
+		snprintf( szBuf, sizeof(szBuf), "Card Reader" );
+		break;
+	case E_ET_PLCEVENT:			// 16:	plc events
+		snprintf( szBuf, sizeof(szBuf), "PLC Event" );
+		break;
+	case E_ET_TORQUE:			// 17:	torque
+		snprintf( szBuf, sizeof(szBuf), "Torque" );
+		break;
+	case E_ET_RPMSPEED:			// 18:	rpm speed
+		snprintf( szBuf, sizeof(szBuf), "RPM" );
+		break;
+	case E_ET_CERTIFICATENG:		// 19:	certificate error
+		snprintf( szBuf, sizeof(szBuf), "Cert Error" );
+		break;
+	case E_ET_CERTIFICATEAG:		// 20:	certificate aging
+		snprintf( szBuf, sizeof(szBuf), "Cert Aging" );
+		break;
+	case E_ET_HUMIDITY:			// 21:	humidity
+		snprintf( szBuf, sizeof(szBuf), "Humidity" );
+		break;
+	case E_ET_WEIGHT:			// 22:	weight
+		snprintf( szBuf, sizeof(szBuf), "Weight" );
+		break;
+	case E_ET_CARDWEIGHT:		// 23:	card swipe and weight
+		snprintf( szBuf, sizeof(szBuf), "Card Weight" );
 		break;
 	}
 

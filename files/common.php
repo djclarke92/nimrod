@@ -55,6 +55,8 @@ define( "E_DT_ESP_DISPLAY", 17 );		// ESP32 matrix display
 define( "E_DT_SYSTEC_IT1", 18 );		// Systec IT1 weighing terminal
 define( "E_DT_LEVEL_HPT", 19 );			// level HPT604 sensor
 define( "E_DT_LEVEL_HRS10", 20 );		// level HRS10 rain sensor
+define( "E_DT_JXK10_CURRENT", 21 );		// jxk-10 current sensor
+define( "E_DT_CWT_DCVAM", 22 );			// CWT-DCVAM voltage sensor, 16 channels
 $_SESSION['E_DTD'] = array();
 $_SESSION['E_DTD'][] = "Unused";
 $_SESSION['E_DTD'][] = "Digital IO"; 
@@ -77,6 +79,8 @@ $_SESSION['E_DTD'][] = "ESP32 Matrix Display";
 $_SESSION['E_DTD'][] = "Systec IT1 Weighing Terminal";
 $_SESSION['E_DTD'][] = "Level HPT sensor";
 $_SESSION['E_DTD'][] = "Level HRS10 rain sensor";
+$_SESSION['E_DTD'][] = "JXK-10 DC Current Sensor";
+$_SESSION['E_DTD'][] = "CWT-DCVAM 16 channel voltage sensor";
 
 define( "E_IO_UNUSED", 0 );
 define( "E_IO_ON_OFF", 1 );			// 1: 	manual on off switch
@@ -1390,6 +1394,24 @@ class MySQLDB
 	   $this->FreeQuery($result);
 	   
 	   return $info;
+	}
+
+	function ReadDeviceInfoByName( $di_name, $di_no )
+	{
+		$info = false;
+		if ( $di_no == 0 )
+			$query = sprintf( "select di_IOName from deviceinfo where di_IOName='%s'", addslashes($di_name) );
+		else
+			$query = sprintf( "select di_IOName from deviceinfo where di_IOName='%s' and di_DeviceInfoNo!=%d", addslashes($di_name), $di_no );
+
+		$result = $this->RunQuery( $query );
+		if ( $line = mysqli_fetch_row($result) )
+		{
+			$info = true;
+		}
+		$this->FreeQuery($result);
+
+		return $info;
 	}
 	
 	function ReadDeviceInfo( $di_no )
