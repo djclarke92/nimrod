@@ -726,7 +726,7 @@ $current_value = $db->GetCurrentValue($di_array['di_DeviceNo'], $di_array['di_IO
 <div class="container" style="margin-top:30px">
 
     <!-- *************************************************************************** -->
-	<div class="row">
+	<div class="row align-items-center">
 
 		<div class="col-sm-2">
 			<h3>Device Info</h3>
@@ -768,7 +768,7 @@ $current_value = $db->GetCurrentValue($di_array['di_DeviceNo'], $di_array['di_IO
 	<div id="deviceinfolist" class="collapse <?php ($new_deviceinfo || $di_array['di_DeviceInfoNo'] != 0 ? printf("") : printf("show"))?>">
 			
     <!-- *************************************************************************** -->
-	<div class="row">
+	<div class="row align-items-center">
 
 		<div class="col-sm-8 mb-2">
 
@@ -839,7 +839,7 @@ $current_value = $db->GetCurrentValue($di_array['di_DeviceNo'], $di_array['di_IO
     ?>
 
     <!-- *************************************************************************** -->
-	<div class="row">
+	<div class="row align-items-center">
 
 		<div class="col-sm-8">
 
@@ -851,7 +851,7 @@ $current_value = $db->GetCurrentValue($di_array['di_DeviceNo'], $di_array['di_IO
 		    else if ( $di_array['info_msg'] != "" )
 		        printf( "<p class='text-info'>%s</p>", $di_array['info_msg'] );
 			
-	        printf( "<div class='row'>" );
+	        printf( "<div class='row align-items-center'>" );
 	        printf( "<div class='col-sm-3'>" );
 	        printf( "<label for='de_Address'>Address: </label>" );
 	        printf( "</div>" );
@@ -868,7 +868,7 @@ $current_value = $db->GetCurrentValue($di_array['di_DeviceNo'], $di_array['di_IO
 	        printf( "</div>" );
 	        printf( "</div>" );
 		        
-			printf( "<div class='row'>" ); 
+			printf( "<div class='row align-items-center'>" ); 
 			printf( "<div class='col-sm-3'>" );
     		printf( "<label for='di_IOChannel'>IO Channel: </label>" );
     		printf( "</div>" );
@@ -878,7 +878,7 @@ $current_value = $db->GetCurrentValue($di_array['di_DeviceNo'], $di_array['di_IO
     		printf( "</div>" );
     		printf( "</div>" );
 
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col-sm-3'>" );
     		printf( "<label for='di_IOName'>Name: </label>" );
     		printf( "</div>" );
@@ -887,7 +887,7 @@ $current_value = $db->GetCurrentValue($di_array['di_DeviceNo'], $di_array['di_IO
     		printf( "</div>" );
     		printf( "</div>" );
     		
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col-sm-3'>" );
     		printf( "<label for='di_IOType'>IO Type: </label>" );
     		printf( "</div>" );
@@ -904,7 +904,7 @@ $current_value = $db->GetCurrentValue($di_array['di_DeviceNo'], $di_array['di_IO
     		printf( "</div>" );
     		printf( "</div>" );
     		
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col-sm-3'>" );
     		printf( "<label for='di_StartTime'>Start Time: </label>" );
     		printf( "</div>" );
@@ -913,7 +913,7 @@ $current_value = $db->GetCurrentValue($di_array['di_DeviceNo'], $di_array['di_IO
     		printf( "</div>" );
     		printf( "</div>" );
     		
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col-sm-3'>" );
     		printf( "<label for='di_OnPeriod'>On Period: </label>" );
     		printf( "</div>" );
@@ -922,7 +922,7 @@ $current_value = $db->GetCurrentValue($di_array['di_DeviceNo'], $di_array['di_IO
     		printf( "</div>" );
     		printf( "</div>" );
     		
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col-sm-3'>" );
     		printf( "<label for='di_Weekdays_sun'>Days: </label>" );
     		printf( "</div>" );
@@ -937,7 +937,7 @@ $current_value = $db->GetCurrentValue($di_array['di_DeviceNo'], $di_array['di_IO
     		printf( "</div>" );
     		printf( "</div>" );
     		
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col-sm-3'>" );
     		printf( "<label for='di_Hysteresis'>Hysteresis: </label>" );
     		printf( "</div>" );
@@ -947,7 +947,7 @@ $current_value = $db->GetCurrentValue($di_array['di_DeviceNo'], $di_array['di_IO
     		printf( "</div>" );
     		printf( "</div>" );
     		
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col-sm-3'>" );
     		printf( "<label for='di_AnalogType'>Analog Type: </label>" );
     		printf( "</div>" );
@@ -966,7 +966,7 @@ $current_value = $db->GetCurrentValue($di_array['di_DeviceNo'], $di_array['di_IO
     		printf( "</div>" );
     		printf( "</div>" );
     		
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col-sm-3'>" );
     		switch ($di_array['di_IOType']) 
     		{
@@ -985,7 +985,7 @@ $current_value = $db->GetCurrentValue($di_array['di_DeviceNo'], $di_array['di_IO
     		printf( "</div>" );
     		printf( "</div>" );
     		
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col-sm-3'>" );
     		printf( "<label for='di_CalcFactor'>Calc Factor: </label>" );
     		printf( "</div>" );
@@ -999,7 +999,7 @@ $current_value = $db->GetCurrentValue($di_array['di_DeviceNo'], $di_array['di_IO
     		printf( "</div>" );
     		printf( "</div>" );
     		
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col-sm-3'>" );
     		printf( "<label for='di_Offset'>Offset Voltage: </label>" );
     		printf( "</div>" );
@@ -1012,7 +1012,7 @@ $current_value = $db->GetCurrentValue($di_array['di_DeviceNo'], $di_array['di_IO
     		printf( "</div>" );
     		printf( "</div>" );
     		
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col-sm-3'>" );
     		printf( "<label for='di_Resolution'>Resolution %%: </label>" );
     		printf( "</div>" );
@@ -1023,7 +1023,7 @@ $current_value = $db->GetCurrentValue($di_array['di_DeviceNo'], $di_array['di_IO
     		printf( "</div>" );
     		printf( "</div>" );
     		
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col-sm-3'>" );
     		printf( "<label for='di_MonitorPos1'>Monitor Position: </label>" );
     		printf( "</div>" );
@@ -1045,7 +1045,7 @@ $current_value = $db->GetCurrentValue($di_array['di_DeviceNo'], $di_array['di_IO
     		printf( "</div>" );
     		printf( "</div>" );
     		
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col-sm-3'>" );
     		printf( "<label for='di_MonitorLo'>Monitor Alert Range: </label>" );
     		printf( "</div>" );
@@ -1060,7 +1060,7 @@ $current_value = $db->GetCurrentValue($di_array['di_DeviceNo'], $di_array['di_IO
     		printf( "</div>" );
     		printf( "</div>" );
     		
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col-sm-3'>" );
     		printf( "<label for='di_ValueRangeLo'>Graph Y Axis Range: </label>" );
     		printf( "</div>" );
@@ -1075,7 +1075,7 @@ $current_value = $db->GetCurrentValue($di_array['di_DeviceNo'], $di_array['di_IO
     		printf( "</div>" );
     		printf( "</div>" );
     		
-    		printf( "<div class='row mb-2 mt-2'>" );
+    		printf( "<div class='row mb-2 mt-2 align-items-center'>" );
     		printf( "<p>" );
     		printf("<input type='hidden' class='form-control' name='di_DeviceInfoNo' value='%d'>", $di_array['di_DeviceInfoNo']);
     		printf("<input type='hidden' class='form-control' name='di_DeviceNo' value='%d'>", $di_array['di_DeviceNo']);

@@ -984,7 +984,6 @@ const bool CMyDevice::LinkTestPassed( const int iLinkChannel, const char* szLink
 			break;
 
 		case E_DT_VOLTAGE:
-		case E_DT_CWT_DCVAM:
 			dVal = CalcVoltage( iLinkChannel, true );
 			bRc = TestValue( szLinkTest, dLinkValue, dVal, bInvertState );
 			break;

@@ -85,7 +85,7 @@ $di_list[] = array( 'di_DeviceInfoNo'=>-3, 'di_IOName'=>"User Login Attempts" );
 <div class="container" style="margin-top:30px">
 
 	<!-- *************************************************************************** -->
-	<div class="row">
+	<div class="row align-items-center">
 	
 		<!-- *************************************************************************** -->
 		<div class="col-sm-4">
@@ -94,7 +94,7 @@ $di_list[] = array( 'di_DeviceInfoNo'=>-3, 'di_IOName'=>"User Login Attempts" );
 	</div>	<!-- end of row -->
 			
 	<!-- *************************************************************************** -->
-	<div class="row">
+	<div class="row align-items-center">
 
 		<div class="col-sm-10">
 		
@@ -106,7 +106,7 @@ $di_list[] = array( 'di_DeviceInfoNo'=>-3, 'di_IOName'=>"User Login Attempts" );
             ?>
 		
 		
-			<div class='row mb-2'>
+			<div class='row mb-2 align-items-center'>
 				<div class='col-sm-1'>
 					<label for='ev_DIFilter'>Device: </label>
 				</div>
@@ -154,7 +154,7 @@ $di_list[] = array( 'di_DeviceInfoNo'=>-3, 'di_IOName'=>"User Login Attempts" );
 	</div>	<!-- end of row -->
 			
 	<!-- *************************************************************************** -->
-	<div class="row">
+	<div class="row align-items-center">
 
 		<div class="col-sm-9">
 

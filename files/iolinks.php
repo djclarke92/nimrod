@@ -29,6 +29,8 @@ function func_clear_il_array( &$il_array )
 	$il_array['co_LinkChannel'] = "";
 	$il_array['co_LinkTest'] = "";
 	$il_array['co_LinkValue'] = "";
+	$il_array['il_InFilterIOName'] = "";
+	$il_array['il_OutFilterIOName'] = "";
 	$il_array['error_msg'] = "";
 	$il_array['info_msg'] = "";
 }
@@ -164,6 +166,10 @@ if ( isset( $_POST['co_LinkValue']) )
 	else
 		$il_array['co_LinkValue'] = $_POST['co_LinkValue'];
 }
+if ( isset($_POST['il_InFilter']) )
+	$il_array['il_InFilterIOName'] = $_POST['il_InFilter'];
+if ( isset($_POST['il_OutFilter']) )
+	$il_array['il_OutFilterIOName'] = $_POST['il_OutFilter'];
 
 
 if ( isset($_GET['LinkNo']) )
@@ -380,18 +386,68 @@ $co_list = $db->ReadConditionsTable( $il_array['il_LinkNo'] );
     <!-- *************************************************************************** -->
 	<div class="row">
 
-		<div class="col-sm-6">
+		<div class="col-sm-7">
 			<?php
 			if ( $il_array['error_msg'] != "" )
 			    printf( "<p class='text-danger'>%s</p>", $il_array['error_msg'] );
 		    else if ( $il_array['info_msg'] != "" )
 		        printf( "<p class='text-info'>%s</p>", $il_array['info_msg'] );
 		    ?>
+		</div>
+	</div>
+
+	<div class="row">
+
+		<div class="col-sm-2">
 		    
             <?php 
             if ( $_SESSION['us_AuthLevel'] == SECURITY_LEVEL_ADMIN )
-                printf( "<p><a href='?LinkNo=0'>Add New IOLink</a></p>" );
-            ?>
+                printf( "<a href='?LinkNo=0'>Add New IOLink</a>" );
+			?>
+		</div>
+	</div>
+
+	<div class='row mb-2 align-items-center'>
+		<div class='col-sm-1'>
+			<?php
+			printf( "Input" );
+			?>
+		</div>
+		<div class='col-sm-2'>
+			<?php
+		    printf( "<select size='1' class='form-control custom-select' name='il_InFilter' id='il_InFilter'>" );
+		    printf( "<option></option>" );
+		    foreach ( $ddi_list as $dd )
+		    {
+				printf( "<option %s>%s</option>", ($dd['di_IOName'] == $il_array['il_InFilterIOName'] ? "selected" : ""), $dd['di_IOName'] );
+			}
+			printf("</select>");
+			?>
+		</div>
+		<div class='col-sm-1'>
+			<?php
+			printf( "Output" );
+			?>
+		</div>
+		<div class='col-sm-2'>
+			<?php
+		    printf( "<select size='1' class='form-control custom-select' name='il_OutFilter' id='il_OutFilter'>" );
+		    printf( "<option></option>" );
+		    foreach ( $ddo_list as $dd )
+		    {
+				printf( "<option %s>%s</option>", ($dd['di_IOName'] == $il_array['il_OutFilterIOName'] ? "selected" : ""), $dd['di_IOName'] );
+			}
+			printf("</select>");
+           ?>
+		</div>
+		<div class='col-sm-1'>
+			<button type='submit' class='btn btn-outline-dark' name='Refresh' id='Refresh'>Filter</button>
+		</div>
+	</div>
+
+	<div class="row">
+
+		<div class="col-sm-7">
 
 			<table class='table table-striped'>
     		<thead class="thead-light">
@@ -407,15 +463,26 @@ $co_list = $db->ReadConditionsTable( $il_array['il_LinkNo'] );
             <?php 
             foreach ( $il_list as $info )
             {
-            	printf( "<tr>" );
+				$ok = true;
+				$in_ioname = func_get_ioname( $ddi_list, $info['il_InDeviceNo'], $info['il_InChannel'], true );
+				$out_ioname = func_get_ioname( $ddo_list, $info['il_OutDeviceNo'], $info['il_OutChannel'], false );
+				if ( $il_array['il_InFilterIOName'] != "" && $in_ioname != $il_array['il_InFilterIOName'] )
+					$ok = false;
+				if ( $il_array['il_OutFilterIOName'] != "" && $out_ioname != $il_array['il_OutFilterIOName'] )
+					$ok = false;
+
+				if ( $ok )
+				{
+        	    	printf( "<tr>" );
             	
-            	printf( "<td><a href='?LinkNo=%d'>%s</a></td>", $info['il_LinkNo'], func_get_ioname( $ddo_list, $info['il_OutDeviceNo'], $info['il_OutChannel'], false ) );
-            	printf( "<td><a href='?LinkNo=%d'>%s</a></td>", $info['il_LinkNo'], func_get_on_period( $info['il_OnPeriod'] ) );
-            	printf( "<td><a href='?LinkNo=%d'>%s</a></td>", $info['il_LinkNo'], $info['il_VsdFrequency'] );
-            	printf( "<td><a href='?LinkNo=%d'>%s</a></td>", $info['il_LinkNo'], func_get_eventtype_desc( $info['il_EventType'] ) );
-            	printf( "<td><a href='?LinkNo=%d'>%s</a></td>", $info['il_LinkNo'], func_get_ioname( $ddi_list, $info['il_InDeviceNo'], $info['il_InChannel'], true ) );
+            		printf( "<td><a href='?LinkNo=%d'>%s</a></td>", $info['il_LinkNo'], $out_ioname );
+            		printf( "<td><a href='?LinkNo=%d'>%s</a></td>", $info['il_LinkNo'], func_get_on_period( $info['il_OnPeriod'] ) );
+            		printf( "<td><a href='?LinkNo=%d'>%s</a></td>", $info['il_LinkNo'], $info['il_VsdFrequency'] );
+            		printf( "<td><a href='?LinkNo=%d'>%s</a></td>", $info['il_LinkNo'], func_get_eventtype_desc( $info['il_EventType'] ) );
+            		printf( "<td><a href='?LinkNo=%d'>%s</a></td>", $info['il_LinkNo'], $in_ioname );
             
-            	printf( "</tr>" );
+            		printf( "</tr>" );
+				}
             }
             ?>
             </tbody>
@@ -436,7 +503,7 @@ $co_list = $db->ReadConditionsTable( $il_array['il_LinkNo'] );
     ?>
 
     <!-- *************************************************************************** -->
-	<div class="row">
+	<div class="row align-items-center">
 
 		<div class="col-sm-6">
 			<h3>IO Links Detail</h3>
@@ -447,8 +514,8 @@ $co_list = $db->ReadConditionsTable( $il_array['il_LinkNo'] );
 		    else if ( $il_array['info_msg'] != "" )
 		        printf( "<p class='text-info'>%s</p>", $il_array['info_msg'] );
 			
-		    printf( "<div class='row'>" );
-		    printf( "<div class='col-sm-2'>" );
+		    printf( "<div class='row align-items-center'>" );
+		    printf( "<div class='col-sm-3'>" );
 		    printf( "<label for='il_InDeviceNo'>In: </label>" );
 		    printf( "</div>" );
 		    printf( "<div class='col'>" );
@@ -465,8 +532,8 @@ $co_list = $db->ReadConditionsTable( $il_array['il_LinkNo'] );
 	        printf( "</div>" );
 		    printf( "</div>" );
 
-		    printf( "<div class='row'>" );
-		    printf( "<div class='col-sm-2'>" );
+		    printf( "<div class='row align-items-center'>" );
+		    printf( "<div class='col-sm-3'>" );
 		    printf( "<label for='il_EventType'>Event: </label>" );
 		    printf( "</div>" );
 		    printf( "<div class='col'>" );
@@ -482,8 +549,8 @@ $co_list = $db->ReadConditionsTable( $il_array['il_LinkNo'] );
 		    printf( "</div>" );
 		    printf( "</div>" );
 		    
-		    printf( "<div class='row'>" );
-		    printf( "<div class='col-sm-2'>" );
+		    printf( "<div class='row align-items-center'>" );
+		    printf( "<div class='col-sm-3'>" );
 		    printf( "<label for='il_OutDeviceNo'>Out: </label>" );
 		    printf( "</div>" );
 		    printf( "<div class='col'>" );
@@ -500,28 +567,34 @@ $co_list = $db->ReadConditionsTable( $il_array['il_LinkNo'] );
 		    printf( "</div>" );
 		    printf( "</div>" );
 		    
-			printf( "<div class='row'>" ); 
-			printf( "<div class='col-sm-2'>" );
+			printf( "<div class='row align-items-center'>" ); 
+			printf( "<div class='col-sm-3'>" );
     		printf( "<label for='il_OnPeriod'>On Period: </label>" );
     		printf( "</div>" );
-    		printf( "<div class='col'>" );
-    		printf( "<input type='text' class='form-control' size='6' name='il_OnPeriod' id='il_OnPeriod' value='%s'> (xx s, xx.x m, xx.x h)", func_get_on_period($il_array['il_OnPeriod']) );
+    		printf( "<div class='col-sm-2'>" );
+    		printf( "<input type='text' class='form-control' size='6' name='il_OnPeriod' id='il_OnPeriod' value='%s'>", func_get_on_period($il_array['il_OnPeriod']) );
     		printf( "</div>" );
+     		printf( "<div class='col'>" );
+    		printf( "(xx s, xx.x m, xx.x h)" );
     		printf( "</div>" );
+   			printf( "</div>" );
     		
-			printf( "<div class='row'>" ); 
-			printf( "<div class='col-sm-2'>" );
+			printf( "<div class='row align-items-center'>" ); 
+			printf( "<div class='col-sm-3'>" );
     		printf( "<label for='il_VsdFrequency'>Vsd Frequency: </label>" );
     		printf( "</div>" );
-    		printf( "<div class='col'>" );
-    		printf( "<input type='text' class='form-control' size='6' name='il_VsdFrequency' id='il_VsdFrequency' value='%.1f'> (Hz, negative for backward)", $il_array['il_VsdFrequency'] );
+    		printf( "<div class='col-sm-2'>" );
+    		printf( "<input type='text' class='form-control' size='6' name='il_VsdFrequency' id='il_VsdFrequency' value='%.1f'>", $il_array['il_VsdFrequency'] );
     		printf( "</div>" );
+     		printf( "<div class='col'>" );
+    		printf( "(Hz, negative for backward)" );
     		printf( "</div>" );
+	   		printf( "</div>" );
     		
     		printf( "<div class='card bg-light'>" );
     		printf( "<div class='card-body'>" );
     		
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col'>" );
 
     		printf( "<table class='table table-striped table-bordered'>" );
@@ -558,7 +631,7 @@ $co_list = $db->ReadConditionsTable( $il_array['il_LinkNo'] );
     		printf( "</div>" );
     		
     		
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col-sm-3'>" );
     		printf( "<label for='co_LinkDeviceNo'>Condition Link: </label>" );
     		printf( "</div>" );
@@ -578,7 +651,7 @@ $co_list = $db->ReadConditionsTable( $il_array['il_LinkNo'] );
     		printf( "</div>" );
     		printf( "</div>" );
     		
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col-sm-3'>" );
     		printf( "<label for='co_LinkTest'>Operator: </label>" );
     		printf( "</div>" );
@@ -602,7 +675,7 @@ $co_list = $db->ReadConditionsTable( $il_array['il_LinkNo'] );
     		printf( "</div>" );
     		printf( "</div>" );
     		
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col-sm-3'>" );
     		printf( "<label for='co_LinkValue'>Value: </label>" );
     		printf( "</div>" );
@@ -614,7 +687,7 @@ $co_list = $db->ReadConditionsTable( $il_array['il_LinkNo'] );
     		printf( "</div>" );
     		printf( "</div>" );
     		
-    		printf( "<div class='row mt-2'>" );
+    		printf( "<div class='row mt-2 align-items-center'>" );
     		printf( "<div class='col'>" );
     		printf( "<button type='submit' class='btn btn-outline-dark' name='NewCondition' id='NewCondition' %s>New Condition</button>", ($il_array['il_LinkNo'] == 0 || func_disabled_non_admin() != "" ? "disabled" : "") );
     		printf( "&nbsp;&nbsp;" );
@@ -630,7 +703,7 @@ $co_list = $db->ReadConditionsTable( $il_array['il_LinkNo'] );
     		printf( "</div>" );   // card body end
     		printf( "</div>" );   // card end
     		
-    		printf( "<div class='row mb-2 mt-2'>" );
+    		printf( "<div class='row mb-2 mt-2 align-items-center'>" );
     		printf( "<div class='col'>" );
     		printf( "<input type='hidden' name='il_LinkNo' value='%d'>", $il_array['il_LinkNo'] );
     		printf( "<input type='hidden' name='co_ConditionNo' value='%d'>", $il_array['co_ConditionNo'] );

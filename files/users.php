@@ -356,7 +356,7 @@ $user_list = $db->ReadUsers();
 <div class="container" style="margin-top:30px">
 
     <!-- *************************************************************************** -->
-	<div class="row">
+	<div class="row align-items-center">
 
 		<div class="col-sm-5">
 			<h3>User Management</h3>
@@ -369,7 +369,7 @@ $user_list = $db->ReadUsers();
 	<div id="userslist" class="collapse <?php ($new_user || $us_array['us_Username'] != "" ? printf("") : printf("show"))?>">
 
     <!-- *************************************************************************** -->
-	<div class="row">
+	<div class="row align-items-center">
 
 		<div class="col-sm-6">
     		<table class='table table-striped'>
@@ -418,7 +418,7 @@ $user_list = $db->ReadUsers();
     ?>
 
     <!-- *************************************************************************** -->
-	<div class="row">
+	<div class="row align-items-center">
 
 		<div class="col-sm-6">
 			<h3>User Detail</h3>
@@ -430,7 +430,7 @@ $user_list = $db->ReadUsers();
                 printf( "<p class='text-info'>%s</p>", $us_array['info_msg'] );
             
 
-			printf( "<div class='row'>" ); 
+			printf( "<div class='row align-items-center'>" ); 
 			printf( "<div class='col-sm-3'>" );
     		printf( "<label for='us_Username'>Username: </label>" );
     		printf( "</div>" );
@@ -439,7 +439,7 @@ $user_list = $db->ReadUsers();
     		printf( "</div>" );
     		printf( "</div>" );
 
-			printf( "<div class='row'>" ); 
+			printf( "<div class='row align-items-center'>" ); 
 			printf( "<div class='col-sm-3'>" );
     		printf( "<label for='us_Name'>Name: </label>" );
     		printf( "</div>" );
@@ -448,7 +448,7 @@ $user_list = $db->ReadUsers();
     		printf( "</div>" );
     		printf( "</div>" );
 
-			printf( "<div class='row'>" ); 
+			printf( "<div class='row align-items-center'>" ); 
 			printf( "<div class='col-sm-3'>" );
     		printf( "<label for='us_Password'>Password: </label>" );
     		printf( "</div>" );
@@ -464,7 +464,7 @@ $user_list = $db->ReadUsers();
     		printf( "</div>" );
     		printf( "</div>" );
 
-			printf( "<div class='row'>" ); 
+			printf( "<div class='row align-items-center'>" ); 
 			printf( "<div class='col-sm-3'>" );
     		printf( "<label for='us_AuthLevel'>Security Level: </label>" );
     		printf( "</div>" );
@@ -484,7 +484,7 @@ $user_list = $db->ReadUsers();
 			}
     		printf( "</div>" );
 
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col-sm-3'>" );
     		printf( "<label for='us_Name'>Card Number: </label>" );
     		printf( "</div>" );
@@ -497,7 +497,7 @@ $user_list = $db->ReadUsers();
     		printf( "</div>" );
     		printf( "</div>" );
     		
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col-sm-3'>" );
     		printf( "<label for='us_CardPin'>PIN: </label>" );
     		printf( "</div>" );
@@ -513,7 +513,7 @@ $user_list = $db->ReadUsers();
     		printf( "</div>" );
     		printf( "</div>" );
     		
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col-sm-3'>" );
     		printf( "<label for='us_PinFailCount'>Pin Fail Count: </label>" );
     		printf( "</div>" );
@@ -522,7 +522,7 @@ $user_list = $db->ReadUsers();
     		printf( "</div>" );
     		printf( "</div>" );
 
-			printf( "<div class='row'>" ); 
+			printf( "<div class='row align-items-center'>" ); 
 			printf( "<div class='col-sm-3'>" );
     		printf( "<label for='us_TruckRego'>Vehicle Rego/Id: </label>" );
     		printf( "</div>" );
@@ -534,7 +534,7 @@ $user_list = $db->ReadUsers();
     		printf( "</div>" );
     		printf( "</div>" );
 
-			printf( "<div class='row'>" ); 
+			printf( "<div class='row align-items-center'>" ); 
 			printf( "<div class='col-sm-3'>" );
     		printf( "<label for='us_TruckTare'>Vehicle Tare KG: </label>" );
     		printf( "</div>" );
@@ -543,7 +543,7 @@ $user_list = $db->ReadUsers();
     		printf( "</div>" );
     		printf( "</div>" );
 
-			printf( "<div class='row'>" ); 
+			printf( "<div class='row align-items-center'>" ); 
 			printf( "<div class='col-sm-3'>" );
     		printf( "<label for='us_TruckLoad'>Vehicle Load KG: </label>" );
     		printf( "</div>" );
@@ -555,7 +555,7 @@ $user_list = $db->ReadUsers();
     		printf( "</div>" );
     		printf( "</div>" );
 
-			printf( "<div class='row'>" ); 
+			printf( "<div class='row align-items-center'>" ); 
 			printf( "<div class='col-sm-3'>" );
     		printf( "<label for='us_BillingName'>Billing Name: </label>" );
     		printf( "</div>" );
@@ -564,7 +564,7 @@ $user_list = $db->ReadUsers();
     		printf( "</div>" );
     		printf( "</div>" );
 
-			printf( "<div class='row'>" ); 
+			printf( "<div class='row align-items-center'>" ); 
 			printf( "<div class='col-sm-3'>" );
     		printf( "<label for='us_BillingAddr1'>Billing Address #1: </label>" );
     		printf( "</div>" );
@@ -573,7 +573,7 @@ $user_list = $db->ReadUsers();
     		printf( "</div>" );
     		printf( "</div>" );
 
-			printf( "<div class='row'>" ); 
+			printf( "<div class='row align-items-center'>" ); 
 			printf( "<div class='col-sm-3'>" );
     		printf( "<label for='us_BillingAddr2'>Billing Address #2: </label>" );
     		printf( "</div>" );
@@ -582,7 +582,7 @@ $user_list = $db->ReadUsers();
     		printf( "</div>" );
     		printf( "</div>" );
 
-			printf( "<div class='row'>" ); 
+			printf( "<div class='row align-items-center'>" ); 
 			printf( "<div class='col-sm-3'>" );
     		printf( "<label for='us_BillingAddr3'>Billing Address #3: </label>" );
     		printf( "</div>" );
@@ -591,7 +591,7 @@ $user_list = $db->ReadUsers();
     		printf( "</div>" );
     		printf( "</div>" );
 
-			printf( "<div class='row'>" ); 
+			printf( "<div class='row align-items-center'>" ); 
 			printf( "<div class='col-sm-3'>" );
     		printf( "<label for='us_BillingEmail'>Billing Email: </label>" );
     		printf( "</div>" );
@@ -601,7 +601,7 @@ $user_list = $db->ReadUsers();
     		printf( "</div>" );
 
 
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col-sm-3'>" );
     		printf( "</div>" );
     		printf( "<div class='col form-check'>" );
@@ -611,7 +611,7 @@ $user_list = $db->ReadUsers();
     		printf( "</div>" );
     		printf( "</div>" );
     		
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col-sm-3'>" );
     		printf( "</div>" );
     		printf( "<div class='col form-check'>" );
@@ -621,7 +621,7 @@ $user_list = $db->ReadUsers();
     		printf( "</div>" );
     		printf( "</div>" );
     		
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col-sm-3'>" );
     		printf( "</div>" );
     		printf( "<div class='col form-check'>" );
@@ -631,7 +631,7 @@ $user_list = $db->ReadUsers();
     		printf( "</div>" );
     		printf( "</div>" );
     		
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col-sm-3'>" );
     		printf( "</div>" );
     		printf( "<div class='col form-check'>" );
@@ -641,7 +641,7 @@ $user_list = $db->ReadUsers();
     		printf( "</div>" );
     		printf( "</div>" );
     		
-    		printf( "<div class='row mb-2 mt-2'>" ); 
+    		printf( "<div class='row mb-2 mt-2 align-items-center'>" ); 
 			printf( "<div class='col'>" );
             printf( "<button type='submit' class='btn btn-outline-dark' name='UpdateUser' id='UpdateUser' value='Update' %s>Update</button>", ($us_array['us_Username'] == "" || $new_user == true ? "disabled" : "") );
             printf( "&nbsp;&nbsp;&nbsp;" );
@@ -657,7 +657,7 @@ $user_list = $db->ReadUsers();
 
     		if ( $us_array['us_UF_Upgrade'] == 'Y' )
     		{
-	    		printf( "<div class='row mb-2 mt-2'>" ); 
+	    		printf( "<div class='row mb-2 mt-2 align-items-center'>" ); 
 
         		printf( "<div class='col-sm-5'>" );
         		printf( "<input type='hidden' name='MAX_FILE_SIZE' value='4096000'>" );
@@ -673,7 +673,7 @@ $user_list = $db->ReadUsers();
 
 		    if ( $_SESSION['us_AuthLevel'] == SECURITY_LEVEL_ADMIN )
 			{
-	    		printf( "<div class='row mb-2 mt-2'>" ); 
+	    		printf( "<div class='row mb-2 mt-2 align-items-center'>" ); 
 
         		printf( "<div class='col-sm-4'>" );
                 printf( "<button type='submit' class='btn btn-outline-dark' name='EmailLogFile' id='EmailLogFile' value='Email Log File'>Email Log File</button>" );

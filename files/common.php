@@ -56,7 +56,6 @@ define( "E_DT_SYSTEC_IT1", 18 );		// Systec IT1 weighing terminal
 define( "E_DT_LEVEL_HPT", 19 );			// level HPT604 sensor
 define( "E_DT_LEVEL_HRS10", 20 );		// level HRS10 rain sensor
 define( "E_DT_JXK10_CURRENT", 21 );		// jxk-10 current sensor
-define( "E_DT_CWT_DCVAM", 22 );			// CWT-DCVAM voltage sensor, 16 channels
 $_SESSION['E_DTD'] = array();
 $_SESSION['E_DTD'][] = "Unused";
 $_SESSION['E_DTD'][] = "Digital IO"; 
@@ -80,7 +79,6 @@ $_SESSION['E_DTD'][] = "Systec IT1 Weighing Terminal";
 $_SESSION['E_DTD'][] = "Level HPT sensor";
 $_SESSION['E_DTD'][] = "Level HRS10 rain sensor";
 $_SESSION['E_DTD'][] = "JXK-10 DC Current Sensor";
-$_SESSION['E_DTD'][] = "CWT-DCVAM 16 channel voltage sensor";
 
 define( "E_IO_UNUSED", 0 );
 define( "E_IO_ON_OFF", 1 );			// 1: 	manual on off switch
@@ -1338,14 +1336,14 @@ class MySQLDB
 					 E_IO_HUMIDITY_MONITOR, E_IO_HUMIDITY_HIGH, E_IO_HUMIDITY_LOW, E_IO_HUMIDITY_HIGHLOW,
 					 E_IO_WEIGHT_MONITOR, E_IO_WEIGHT_HIGH, E_IO_WEIGHT_LOW, E_IO_WEIGHT_HIGHLOW, E_IO_READER_WEIGHBRIDGE, E_IO_ESP_DISPLAY );
 			
-		$query = sprintf( "select de_DeviceNo,de_Address,de_Hostname,di_IOChannel,di_IOName,di_IOType from
+		$query = sprintf( "select de_DeviceNo,de_Address,de_Hostname,di_IOChannel,di_IOName,di_IOType,di_DeviceInfoNo from
 				deviceinfo,devices where di_DeviceNo=de_DeviceNo %s order by de_Hostname,de_Address,di_IOChannel",
 				$ss );
 		$result = $this->RunQuery( $query );
 		while ( $line = mysqli_fetch_row($result) )
 		{
 			$info[] = array( 'de_DeviceNo'=>$line[0], 'de_Address'=>$line[1], 'de_Hostname'=>$line[2], 'di_IOChannel'=>$line[3], 
-						'di_IOName'=>stripslashes($line[4]), 'di_IOType'=>$line[5] );
+						'di_IOName'=>stripslashes($line[4]), 'di_IOType'=>$line[5], 'di_DeviceInfoNo'=>$line[6] );
 		}
 		
 		$this->FreeQuery($result);

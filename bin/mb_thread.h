@@ -239,6 +239,8 @@ private:
 	time_t m_tLastEventsEmailTime;
 	time_t m_tLastEmailLogFileTime;
 	time_t m_tEmailLogFileRequestTime;
+	time_t m_tLastSendEventsNowTime;
+	time_t m_tSendEventsNowRequestTime;
 	struct in_addr m_xClientInAddr[MAX_TCPIP_SOCKETS];
 	SSL* m_xClientSSL[MAX_TCPIP_SOCKETS];
 	CDeviceList* m_pmyDevices;

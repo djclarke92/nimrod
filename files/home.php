@@ -960,8 +960,11 @@ foreach ( $camera_list as $camera )
                 {
                     printf( "<tr>" );
                     
-                    printf( "<td><a class='btn btn-outline-dark %s' href='?WebClick%02d%02d=%d#Control'>%s</a></td>", 
-                        ($on ? "btn-success" : ""), $dinfo['di_DeviceNo'], $dinfo['di_IOChannel'], time(), $dinfo['di_IOName'] );
+                    $refresh = "";
+                    //if ( $_GET['RefreshEnabled'] )
+                        $refresh = "RefreshEnabled";
+                    printf( "<td><a class='btn btn-outline-dark %s' href='?WebClick%02d%02d=%d&%s#Control'>%s</a></td>", 
+                        ($on ? "btn-success" : ""), $dinfo['di_DeviceNo'], $dinfo['di_IOChannel'], time(), $refresh, $dinfo['di_IOName'] );
                     printf( "<td>%s<br><div class='small %s'>%s</div></td>", $outname, ($on ? "text-success" : "text-warning"), ($on ? "(on)" : "(off)") );
                     
                     printf( "</tr>" );

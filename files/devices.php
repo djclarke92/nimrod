@@ -250,7 +250,7 @@ $devices_list = $db->ReadDevicesTable();
 	<div id="devicelist" class="collapse <?php ($new_device || $de_array['de_DeviceNo'] != 0 ? printf("") : printf("show"))?>">
 
     <!-- *************************************************************************** -->
-	<div class="row">
+	<div class="row align-items-center">
 
 		<div class="col-sm-8">
 			<?php
@@ -299,7 +299,7 @@ $devices_list = $db->ReadDevicesTable();
     ?>
 
     <!-- *************************************************************************** -->
-	<div class="row">
+	<div class="row align-items-center">
 
 		<div class="col-sm-8">
 			<h3>Device Detail</h3>
@@ -310,7 +310,7 @@ $devices_list = $db->ReadDevicesTable();
 		    else if ( $de_array['info_msg'] != "" )
 		        printf( "<p class='text-info'>%s</p>", $de_array['info_msg'] );
 			
-			printf( "<div class='row'>" ); 
+			printf( "<div class='row align-items-center'>" ); 
 			printf( "<div class='col-sm-2'>" );
     		printf( "<label for='de_ComPort'>COM Port: </label>" );
     		printf( "</div>" );
@@ -320,7 +320,7 @@ $devices_list = $db->ReadDevicesTable();
     		printf( "</div>" );
     		printf( "</div>" );
 
-    		printf( "<div class='row'>" );
+    		printf( "<div class='row align-items-center'>" );
     		printf( "<div class='col-sm-3'>" );
     		printf( "<label for='de_BaudRate'>BaudRate: </label>" );
     		printf( "</div>" );
@@ -332,7 +332,7 @@ $devices_list = $db->ReadDevicesTable();
   			printf( "</div>" );
   			printf( "</div>" );
   			
-  			printf( "<div class='row'>" );
+  			printf( "<div class='row align-items-center'>" );
   			printf( "<div class='col-sm-3'>" );
   			printf( "<label for='de_Name'>Name: </label>" );
   			printf( "</div>" );
@@ -342,7 +342,7 @@ $devices_list = $db->ReadDevicesTable();
   			printf( "</div>" );
   			printf( "</div>" );
   			
-  			printf( "<div class='row'>" );
+  			printf( "<div class='row align-items-center'>" );
   			printf( "<div class='col-sm-3'>" );
   			printf( "<label for='de_Hostname'>Hostname: </label>" );
   			printf( "</div>" );
@@ -351,7 +351,7 @@ $devices_list = $db->ReadDevicesTable();
   			printf( "</div>" );
   			printf( "</div>" );
   			
-  			printf( "<div class='row'>" );
+  			printf( "<div class='row align-items-center'>" );
   			printf( "<div class='col-sm-3'>" );
   			printf( "<label for='de_Address'>Modbus Address: </label>" );
   			printf( "</div>" );
@@ -361,7 +361,7 @@ $devices_list = $db->ReadDevicesTable();
   			printf( "</div>" );
   			printf( "</div>" );
   			
-  			printf( "<div class='row'>" );
+  			printf( "<div class='row align-items-center'>" );
   			printf( "<div class='col-sm-3'>" );
   			printf( "<label for='de_NumInputs'>Num Inputs: </label>" );
   			printf( "</div>" );
@@ -371,7 +371,7 @@ $devices_list = $db->ReadDevicesTable();
   			printf( "</div>" );
   			printf( "</div>" );
   			
-  			printf( "<div class='row'>" );
+  			printf( "<div class='row align-items-center'>" );
   			printf( "<div class='col-sm-3'>" );
   			printf( "<label for='de_NumOutputs'>Num Outputs: </label>" );
   			printf( "</div>" );
@@ -380,7 +380,7 @@ $devices_list = $db->ReadDevicesTable();
   			printf( "</div>" );
   			printf( "</div>" );
   			
-  			printf( "<div class='row'>" );
+  			printf( "<div class='row align-items-center'>" );
   			printf( "<div class='col-sm-3'>" );
   			printf( "<label for='de_Type'>Device Type: </label>" );
   			printf( "</div>" );
@@ -397,7 +397,7 @@ $devices_list = $db->ReadDevicesTable();
   			printf( "</div>" );
   			printf( "</div>" );
   			
-  			printf( "<div class='row'>" );
+  			printf( "<div class='row align-items-center'>" );
   			printf( "<div class='col-sm-3'>" );
   			printf( "<label for='de_AlwaysPoweredOn'>Always Powered On: </label>" );
   			printf( "</div>" );
@@ -407,11 +407,11 @@ $devices_list = $db->ReadDevicesTable();
   			printf( "</div>" );
   			
   			
-  			printf( "<div class='row'>" );
+  			printf( "<div class='row align-items-center'>" );
   			printf( "<p class='small'><i>COM port is 'ESP' plus chip mac address for ESP32 devices</i></p>" );
   			printf( "</div>" );
   			
-  			printf( "<div class='row mb-2 mt-2'>" );
+  			printf( "<div class='row mb-2 mt-2 align-items-center'>" );
   			printf( "<p>" );
   			printf( "<input type='hidden' class='form-control' name='de_DeviceNo' value='%d'> ", $de_array['de_DeviceNo'] );
   			printf( "<button type='submit' class='btn btn-outline-dark' name='UpdateDevice' id='UpdateDevice' %s>Update</button> ", ($de_array['de_DeviceNo'] == 0 || func_disabled_non_user() != "" ? "disabled" : "") );

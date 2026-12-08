@@ -45,7 +45,6 @@ enum E_DEVICE_TYPE {
 	E_DT_LEVEL_HPT,			// 19: HPT604 level sensor
 	E_DT_LEVEL_HRS10,		// 20: HRS10 Rain sensor
 	E_DT_JXK10_CURRENT,		// 21: JXK-20 DC current sensor
-	E_DT_CWT_DCVAM,			// 22: CWK-DCVAM voltage sensor 16 channels
 };
 
 enum E_IO_TYPE {

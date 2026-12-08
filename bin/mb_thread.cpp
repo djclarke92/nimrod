@@ -72,6 +72,8 @@ CThread::CThread( const char* szPort, CDeviceList* pmyDevices, CInOutLinks* pmyI
 	m_tLastEventsEmailTime = 0;
 	m_tLastEmailLogFileTime = 0;
 	m_tEmailLogFileRequestTime = 0;
+	m_tLastSendEventsNowTime = 0;
+	m_tSendEventsNowRequestTime = 0;
 
 	m_sslServerCtx = NULL;
 	m_sslClientCtx = NULL;
@@ -485,8 +487,9 @@ void CThread::Worker()
 		else if ( IsTimerThread() )
 		{
 			// email events check
-			if ( tm.tm_hour == 0 && tm.tm_min == 0 && m_tLastEventsEmailTime + 86400 < tTimenow )
+			if ( (tm.tm_hour == 0 && tm.tm_min == 0 && m_tLastEventsEmailTime + 86400 < tTimenow) || m_tSendEventsNowRequestTime > m_tLastSendEventsNowTime )
 			{
+				m_tLastSendEventsNowTime = m_tSendEventsNowRequestTime;
 				m_tLastEventsEmailTime = tTimenow;
 				LogMessage( E_MSG_INFO, "calling GenerateEventsFile()" );
 
@@ -852,7 +855,7 @@ void CThread::Worker()
 							HandleTemperatureDevice( myDB, ctx, idx, bAllDead );
 						}
 					}
-					else if ( m_pmyDevices->GetDeviceType(idx) == E_DT_VOLTAGE || m_pmyDevices->GetDeviceType(idx) == E_DT_CWT_DCVAM )
+					else if ( m_pmyDevices->GetDeviceType(idx) == E_DT_VOLTAGE )
 					{
 						if ( m_pmyDevices->GetLastCheckedTimeMS(idx) + VOLTAGE_CHECK_PERIOD <= TimeNowMS() )
 						{	// only check voltage devices every 5 seconds
@@ -1203,11 +1206,23 @@ bool CThread::curlCheckToDo()
 
 			if ( strstr( sBuffer.c_str(), "EmailLogFile" ) != NULL ) {
 				bRc = true;
+				// YYYY-MM-DD HH:MM:SS EmailLogFile
 
 				// read request time from string
 				time_t rTime = string_to_time_t( sBuffer );
 				if ( rTime != 0 ) {
 					m_tEmailLogFileRequestTime = rTime;
+				} else {
+					LogMessage( E_MSG_WARN, "Curl todo file has no request time" );
+				}
+			} else if ( strstr( sBuffer.c_str(), "SendEventsNow" ) != NULL ) {
+				bRc = true;
+				// YYYY-MM-DD HH:MM:SS SendEventsNow
+
+				// read request time from string
+				time_t rTime = string_to_time_t( sBuffer );
+				if ( rTime != 0 ) {
+					m_tSendEventsNowRequestTime = rTime;
 				} else {
 					LogMessage( E_MSG_WARN, "Curl todo file has no request time" );
 				}
@@ -4382,7 +4397,6 @@ void CThread::HandleVSDPwrElectDevice( CMysql& myDB, modbus_t* ctx, const int id
 
 
 // analog voltage
-// CWT-DCVAM 16 channel
 void CThread::HandleVoltageDevice( CMysql& myDB, modbus_t* ctx, const int idx, bool& bAllDead )
 {
 	int iChannel;
@@ -4392,10 +4406,7 @@ void CThread::HandleVoltageDevice( CMysql& myDB, modbus_t* ctx, const int idx, b
 	int iLoop;
 	int iRetry = 3;
 
-	if ( m_pmyDevices->GetDeviceType(idx) == E_DT_CWT_DCVAM )
-		addr = 0x0020;	// ??
-	else
-		addr = 0x00;
+	addr = 0x00;
 	for ( iLoop = 0; iLoop < iRetry; iLoop++ )
 	{
 		rc = modbus_read_registers( ctx, addr, m_pmyDevices->GetNumInputs(idx), m_pmyDevices->GetNewData(idx) );

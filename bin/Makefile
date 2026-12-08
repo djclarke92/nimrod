@@ -2,7 +2,7 @@ CC=g++
 CFLAGS=-c -Wall -g -I/usr/include/modbus -I/usr/include/mariadb -I/usr/include/openssl \
 	-fmessage-length=0 -grecord-gcc-switches -D_FORTIFY_SOURCE=2 -fstack-protector -funwind-tables -fasynchronous-unwind-tables \
 	-DOPENSSL_LOAD_CONF -DPIC -fPIC -fno-strict-aliasing -g -O -DNDEBUG -MMD -MP -std=c++11
-CPPFLAGS += -MD -MP
+CPPFLAGS += -MD -MP -MMD
 LDFLAGS=-L /usr/lib -lmodbus -lmariadbclient -lpthread -lz -lm -lssl -lcrypto -ldl -lrt -lwebsockets -lcurl
 EXE=nimrod
 SAEXE=set-address
@@ -14,17 +14,14 @@ OBJDIR=obj
 OBJS=$(SRCS:%.cpp=$(OBJDIR)/%.o)
 SAOBJS=$(SASRCS:%.cpp=$(OBJDIR)/%.o)
 CLOBJS=$(CLSRCS:%.cpp=$(OBJDIR)/%.o)
-DEP=$(SRCS:%.cpp=$(OBJDIR)/%.d)
-SADEP=$(SASRCS:%.cpp=$(OBJDIR)/%.d)
-CLDEP=$(CLSRCS:%.cpp=$(OBJDIR)/%.d)
+DEP=$(OBJS:.o=.d)
+SADEP=$(SAOBJS:.o=.d)
+CLDEP=$(CLOBJS:.o=d)
 
 .DEFAULT_GOAL := all
 
 all: $(OBJS) $(SAOBJS) $(CLOBJS) $(EXE) $(SAEXE) $(CLEXE)
 
-#include $(DEP)
--include $(SADEP)
--include $(CLDEP)
 
 $(EXE): $(OBJS)
 	bash -c "../scripts/build-num.sh"
@@ -38,13 +35,17 @@ $(CLEXE): $(CLOBJS)
 	$(CC) $(CLOBJS) -o $(CLEXE) $(LDFLAGS)
 
 $(OBJS): $(OBJDIR)/%.o: %.cpp
-	$(CC) $(CFLAGS) -c $< -o $@
+	$(CC) $(CFLAGS) $(CPPFLAGS) -c $< -o $@
     
 $(SAOBJS): $(OBJDIR)/%.o: %.cpp
-	$(CC) $(CFLAGS) -c $< -o $@
+	$(CC) $(CFLAGS) $(CPPFLAGS) -c $< -o $@
     
 $(CLOBJS): $(OBJDIR)/%.o: %.cpp
-	$(CC) $(CFLAGS) -c $< -o $@
+	$(CC) $(CFLAGS) $(CPPFLAGS) -c $< -o $@
+
+-include $(DEP)
+-include $(SADEP)
+-include $(CLDEP)
 
 clean:
 	rm -rf *.o
