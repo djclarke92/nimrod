@@ -43,6 +43,7 @@ function func_clear_ca_array( &$ca_array )
     $ca_array['ca_Password2'] = "";
     $ca_array['ca_Model'] = "";
     $ca_array['ca_MJpeg'] = "";
+    $ca_array['ca_FilePrefix'] = "";
     $ca_array['info_msg'] = "";
     $ca_array['error_msg'] = "";
 }
@@ -275,6 +276,8 @@ if ( isset($_POST['ca_Model']) )
     $ca_array['ca_Model'] = $_POST['ca_Model'];
 if ( isset($_POST['ca_MJpeg']) )
     $ca_array['ca_MJpeg'] = substr($_POST['ca_MJpeg'],0,1);
+if ( isset($_POST['ca_FilePrefix']) )
+    $ca_array['ca_FilePrefix'] = $_POST['ca_FilePrefix'];
         
 if ( isset($_GET['CameraSearch']) )
 {
@@ -438,6 +441,7 @@ else if ( isset($_POST['EditCamera']) )
     $ca_array['ca_Password2'] = "";
     $ca_array['ca_Model'] = $camera['ca_Model'];
     $ca_array['ca_MJpeg'] = $camera['ca_MJpeg'];
+    $ca_array['ca_FilePrefix'] = $camera['ca_FilePrefix'];
 }
 else if ( isset($_POST['UpdateCamera']) | isset($_POST['NewCamera']) )
 {
@@ -454,7 +458,7 @@ else if ( isset($_POST['UpdateCamera']) | isset($_POST['NewCamera']) )
     if ( $ok && func_check_ca_array( $ca_array) )
     {
         if ( $db->SaveCameraRecord( $ca_array['ca_CameraNo'], $ca_array['ca_Name'], $ca_array['ca_IPAddress'], $ca_array['ca_PTZ'], $ca_array['ca_Encoding'],   
-            $ca_array['ca_Directory'], $ca_array['ca_UserId'], $ca_array['ca_Password'], $ca_array['ca_Model'], $ca_array['ca_MJpeg'] ) )
+            $ca_array['ca_Directory'], $ca_array['ca_UserId'], $ca_array['ca_Password'], $ca_array['ca_Model'], $ca_array['ca_MJpeg'], $ca_array['ca_FilePrefix'] ) )
         {   // success
             $ca_array['info_msg'] = sprintf( "Camera record saved successfully" );
         
@@ -749,7 +753,16 @@ foreach ( $camera_list as $camera )
         printf( "</div>" );
         printf( "</div>" );
         
-        printf( "<div class='row mb-2 mt-2'>" );
+         printf( "<div class='row'>" );
+        printf( "<div class='col-sm-3'>" );
+        printf( "<label for='ca_FilePrefix'>File Prefix: </label>" );
+        printf( "</div>" );
+        printf( "<div class='col'>" );
+        printf( "<input type='text' class='form-control' size='10' name='ca_FilePrefix' id='ca_FilePrefix' value='%s'>", $ca_array['ca_FilePrefix'] );
+        printf( "</div>" );
+        printf( "</div>" );
+        
+       printf( "<div class='row mb-2 mt-2'>" );
         printf( "<div class='col'>" );
         printf("<input type='hidden' class='form-control' name='ca_CameraNo' value='%d'>", $ca_array['ca_CameraNo']);
         

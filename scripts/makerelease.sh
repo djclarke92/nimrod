@@ -126,8 +126,8 @@ if [[ "$DEST" != 0 ]]; then
 			if [ $? != 0 ]; then
 				echo "-> Error: failed to copy new package to ${PI}"
 			fi
-		elif [ ${CC} == "geotechpi" ]; then
-			scp -P 2222 ${SRCFILE} ${PI}:/var/www/html
+		elif [ ${CC} == "freedom" ]; then
+			scp ${SRCFILE} ${PI}:/var/www/html/nimrod
 			if [ $? != 0 ]; then
 				echo "-> Error: failed to copy new package to ${PI}"
 			fi

@@ -144,6 +144,7 @@ create table IF NOT EXISTS `cameras` (
 	`ca_Password` varchar(50) NOT NULL DEFAULT ' ',				# camera password (encrypted)
 	`ca_Model` varchar(20) NOT NULL default ' ',				# camera model, e.g. FI9853EP
 	`ca_MJpeg` char(1) NOT NULL default 'N',					# supports MJpeg streaming Y/N/H (H means supports mjpeg over https)
+	`ca_FilePrefix` varchar(20) NOT NUll default 'MDalarm',		# camera video file name prefix
 	PRIMARY KEY (`ca_CameraNo`),
 	KEY `ca_name_index` (`ca_Name`)
 ) ;
@@ -177,7 +178,7 @@ create table IF NOT EXISTS `plcstates` (
 # 
 insert into users (us_Username,us_Name,us_Password,us_AuthLevel) values ('nimrod@nimrod.co.nz','Nimrod Admin User','258497f62679c89a7ac952b27c2d2c6040cf8da412b8dd044d11156db0986b55',9);
 # database structure version
-insert into events (ev_DeviceNo,ev_Value) values(-2,129);
+insert into events (ev_DeviceNo,ev_Value) values(-2,130);
 
 # nimrod and nimrod_user are changed to 
 GRANT insert,select,update,delete,create,drop,alter,lock tables on nimrod.* to nimrod_user@'localhost' identified by 'passw0rd.23';

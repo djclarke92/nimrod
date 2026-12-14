@@ -391,8 +391,7 @@ const double CMyDevice::CalcVoltage( const int iChannel, const bool bNew )
 			dUnit -= m_dOffset[iChannel];	//2.650;	// mV
 			dUnit *= dFactor;
 		}
-		else
-		{	// voltage
+		else if ( m_eDeviceType == E_DT_VOLTAGE ) {
 			dUnit = (dUnit * 10) / 4.095;	// mV
 		}
 
@@ -402,7 +401,11 @@ const double CMyDevice::CalcVoltage( const int iChannel, const bool bNew )
 		}
 		else
 		{
-			dVal = ((double)dUnit / 1000) * dFactor;
+			if ( m_eDeviceType == E_DT_JXKD21_VOLTAGE ) {
+				dVal = (double)dUnit / 100;
+			} else {
+				dVal = ((double)dUnit / 1000) * dFactor;
+			}
 		}
 	}
 
@@ -415,6 +418,7 @@ const double CMyDevice::CalcCurrent( const int iChannel, const bool bNew )
 {
 	double dVal = 0.0;
 	double dUnit;
+	double dOffset;
 
 	if ( iChannel >= 0 && iChannel < MAX_IO_PORTS )
 	{
@@ -422,6 +426,11 @@ const double CMyDevice::CalcCurrent( const int iChannel, const bool bNew )
 			dUnit = (double)(m_uNewData[iChannel]);
 		else
 			dUnit = (double)(m_uLastData[iChannel]);
+
+		dOffset = m_dOffset[iChannel];
+		if ( m_eDeviceType == E_DT_JXK10_CURRENT ) {
+			dUnit += dOffset;
+		}
 
 		if ( strlen(m_szInIOName[iChannel]) == 0 )
 		{	// sensor is not connected
@@ -984,6 +993,7 @@ const bool CMyDevice::LinkTestPassed( const int iLinkChannel, const char* szLink
 			break;
 
 		case E_DT_VOLTAGE:
+		case E_DT_JXKD21_VOLTAGE:
 			dVal = CalcVoltage( iLinkChannel, true );
 			bRc = TestValue( szLinkTest, dLinkValue, dVal, bInvertState );
 			break;

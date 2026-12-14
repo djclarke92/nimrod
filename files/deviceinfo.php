@@ -1007,7 +1007,9 @@ $current_value = $db->GetCurrentValue($di_array['di_DeviceNo'], $di_array['di_IO
     		$tip = sprintf( "<ul><li>For Analog Current the Offset is the 0 Amp voltage, e.g. 2.49V.</li>");
             $tip .= sprintf("<li>For K02 Level devices the Offset is the sensor height above the max level.</li>");
             $tip .= sprintf("<li>For HDL Level devices the Offset is the decimal pt multiplication factor.</li>");
-            $tip .= sprintf("<li>For PT113 devices the Offset is the max weight in kg.</li></ul>" );
+            $tip .= sprintf("<li>For PT113 devices the Offset is the max weight in kg.</li>" );
+            $tip .= sprintf( "<li>For JXK-10 devices the Offset will adjust the current value.</li>" );
+            $tip .= "</ul>";
     		printf( "<input type='text' class='form-control' name='di_Offset' id='di_Offset' size='5' value='%s' data-bs-toggle='tooltip' data-bs-html='true' title='%s'> ", $di_array['di_Offset'], $tip );
     		printf( "</div>" );
     		printf( "</div>" );

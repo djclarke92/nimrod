@@ -157,6 +157,7 @@ private:
 	char m_szPassword[51];
 	char m_szModel[21];
 	char m_szMJpeg[2];
+	char m_szFilePrefix[21];
 
 public:
 	CCamera();
@@ -176,6 +177,7 @@ public:
 	void SetPassword( const char* szPassword );
 	void SetModel( const char* szModel );
 	void SetMJpeg( const char* szMJpeg );
+	void SetFilePrefix( const char* szFilePrefix );
 
 	const time_t GetLastSetTime();
 	const time_t GetLastRebootTime();
@@ -189,6 +191,7 @@ public:
 	void GetPassword( char* szPwd, size_t uLen);
 	const char* GetModel();
 	const char* GetMJpeg();
+	const char* GetFilePrefix();
 };
 
 #define MAX_CAMERAS		20

@@ -13,7 +13,7 @@ if ( !include_once( "site_config.php" ) )
 	die("Configuration file 'files/site_config.php' not found !");
 }
 
-define( "THIS_DATABASE_VERSION", 129 );
+define( "THIS_DATABASE_VERSION", 130 );
 define( "MAX_IO_PORTS", 16 );   // see mb_devices.h
 define( "MAX_CONDITIONS", 10 ); // see mb_devices.h
 
@@ -55,7 +55,8 @@ define( "E_DT_ESP_DISPLAY", 17 );		// ESP32 matrix display
 define( "E_DT_SYSTEC_IT1", 18 );		// Systec IT1 weighing terminal
 define( "E_DT_LEVEL_HPT", 19 );			// level HPT604 sensor
 define( "E_DT_LEVEL_HRS10", 20 );		// level HRS10 rain sensor
-define( "E_DT_JXK10_CURRENT", 21 );		// jxk-10 current sensor
+define( "E_DT_JXK10_CURRENT", 21 );		// jXK-10 DC current sensor
+define( "E_DT_JXKD21_VOLTAGE", 22 );	// JXK-D21 DC voltage sensor
 $_SESSION['E_DTD'] = array();
 $_SESSION['E_DTD'][] = "Unused";
 $_SESSION['E_DTD'][] = "Digital IO"; 
@@ -79,6 +80,7 @@ $_SESSION['E_DTD'][] = "Systec IT1 Weighing Terminal";
 $_SESSION['E_DTD'][] = "Level HPT sensor";
 $_SESSION['E_DTD'][] = "Level HRS10 rain sensor";
 $_SESSION['E_DTD'][] = "JXK-10 DC Current Sensor";
+$_SESSION['E_DTD'][] = "JXK-D21 DC Voltage Sensor";
 
 define( "E_IO_UNUSED", 0 );
 define( "E_IO_ON_OFF", 1 );			// 1: 	manual on off switch
@@ -910,6 +912,18 @@ function func_check_database( $db )
 
 		$version = func_update_database_version( $db, 129);
     }
+
+	if ( $version === false || $version < 130 )
+    {   // we have some work to do
+        $query = "alter table cameras add ca_FilePrefix varchar(20) not null default 'MDalarm'";
+        $result = $db->RunQuery( $query );
+        if ( func_db_warning_count($db) != 0 )
+        {   // error
+            ReportDBError("Failed to alter table cameras", $db->db_link );
+        }
+
+		$version = func_update_database_version( $db, 130);
+    }
 }
 
 function func_db_warning_count( $db )
@@ -929,7 +943,7 @@ function func_db_warning_count( $db )
 function func_update_database_version( $db, $ver )
 {
     // update the database version
-    $query = sprintf( "update events set ev_value=%d where ev_DeviceNo=-2", $ver );
+    $query = sprintf( "update events set ev_Value=%d where ev_DeviceNo=-2 and ev_Value!=%d", $ver, $ver );
     $result = $db->RunQuery( $query );
     if ( mysqli_affected_rows($db->db_link) <= 0 )
     {	// error
@@ -939,7 +953,15 @@ function func_update_database_version( $db, $ver )
         {	// error
             ReportDBError("Failed to update database version", $db->db_link );
         }
-    }
+	}
+
+	// cleanup previous bug
+	$query = sprintf( "delete from events where ev_DeviceNo=-2 and ev_Value!=%d", $ver );
+	$result = $db->RunQuery( $query );
+	if ( mysqli_affected_rows($db->db_link) < 0 )
+	{	// error
+		ReportDBError("Failed to remove database version records", $db->db_link );
+	}
     
     return $ver;
 }
@@ -2386,13 +2408,13 @@ class MySQLDB
 	{
 	    $info = array();
 	    
-	    $query = sprintf( "select ca_CameraNo,ca_Name,ca_IPAddress,ca_PTZ,ca_Encoding,ca_Directory,ca_UserId,ca_Password,ca_Model,ca_MJpeg from cameras order by ca_Name" );
+	    $query = sprintf( "select ca_CameraNo,ca_Name,ca_IPAddress,ca_PTZ,ca_Encoding,ca_Directory,ca_UserId,ca_Password,ca_Model,ca_MJpeg,ca_FilePrefix from cameras order by ca_Name" );
 	    $result = $this->RunQuery( $query );
 	    while ( $line = mysqli_fetch_row($result) )
 	    {
 	        $info[] = array( 'ca_CameraNo'=>$line[0], 'ca_Name'=>stripslashes($line[1]), 'ca_IPAddress'=>$line[2], 'ca_PTZ'=>$line[3], 'ca_Encoding'=>$line[4], 
 	            'ca_Directory'=>$line[5], 'ca_UserId'=>stripslashes($line[6]), 'ca_Password'=>stripslashes(base64_decode($line[7])),
-	            'ca_Model'=>stripslashes($line[8]), 'ca_MJpeg'=>$line[9] );
+	            'ca_Model'=>stripslashes($line[8]), 'ca_MJpeg'=>$line[9], 'ca_FilePrefix'=>stripslashes($line[10]) );
 	    }
 	
 	    $this->FreeQuery($result);
@@ -2400,29 +2422,30 @@ class MySQLDB
 	    return $info;
 	}
 	
-	function SaveCameraRecord( $ca_no, $name, $ipaddr, $ptz, $encoding, $dir, $userid, $pwd, $model, $mjpeg )
+	function SaveCameraRecord( $ca_no, $name, $ipaddr, $ptz, $encoding, $dir, $userid, $pwd, $model, $mjpeg, $prefix )
 	{
 	   if ( $ca_no == 0 )
 	   {   // insert
-	       $query = sprintf( "insert into cameras (ca_Name,ca_IPAddress,ca_PTZ,ca_Encoding,ca_Directory,ca_UserId,ca_Password,ca_Model,ca_MJpeg) 
-                values('%s','%s','%s','%s','%s','%s','%s','%s','%s')",
+	       $query = sprintf( "insert into cameras (ca_Name,ca_IPAddress,ca_PTZ,ca_Encoding,ca_Directory,ca_UserId,ca_Password,ca_Model,ca_MJpeg,ca_FilePrefix) 
+                values('%s','%s','%s','%s','%s','%s','%s','%s','%s','%s')",
 	           addslashes($name), $ipaddr, $ptz, $encoding, $dir, addslashes($userid), addslashes(base64_encode($pwd)), addslashes($model),
-	           $mjpeg );
+	           $mjpeg, addslahes($prefix) );
 	   }
 	   else
 	   {   // update
 	       if ( $pwd == "" )
 	       {   // no password
     	       $query = sprintf( "update cameras set ca_Name='%s',ca_IPAddress='%s',ca_PTZ='%s',ca_Encoding='%s',ca_Directory='%s',ca_UserId='%s',
-                    ca_Model='%s',ca_MJpeg='%s' where ca_CameraNo=%d",
-    	           addslashes($name), $ipaddr, $ptz, $encoding, $dir, addslashes($userid), addslashes($model), $mjpeg,  
+                    ca_Model='%s',ca_MJpeg='%s',ca_FilePrefix='%s' where ca_CameraNo=%d",
+    	           addslashes($name), $ipaddr, $ptz, $encoding, $dir, addslashes($userid), addslashes($model), $mjpeg, addslashes($prefix),  
     	           $ca_no );
 	       }
 	       else
 	       {
     	       $query = sprintf( "update cameras set ca_Name='%s',ca_IPAddress='%s',ca_PTZ='%s',ca_Encoding='%s',ca_Directory='%s',ca_UserId='%s',
-                    ca_Password='%s',ca_Model='%s',ca_MJpeg='%s' where ca_CameraNo=%d",
+                    ca_Password='%s',ca_Model='%s',ca_MJpeg='%s',ca_FilePrefix='%s' where ca_CameraNo=%d",
     	           addslashes($name), $ipaddr, $ptz, $encoding, $dir, addslashes($userid), addslashes(base64_encode($pwd)), addslashes($model), $mjpeg,
+				   addslashes($prefix),
     	           $ca_no );
 	       }
 	   }

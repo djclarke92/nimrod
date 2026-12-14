@@ -855,7 +855,8 @@ void CThread::Worker()
 							HandleTemperatureDevice( myDB, ctx, idx, bAllDead );
 						}
 					}
-					else if ( m_pmyDevices->GetDeviceType(idx) == E_DT_VOLTAGE )
+					else if ( m_pmyDevices->GetDeviceType(idx) == E_DT_VOLTAGE ||
+								m_pmyDevices->GetDeviceType(idx) == E_DT_JXKD21_VOLTAGE )
 					{
 						if ( m_pmyDevices->GetLastCheckedTimeMS(idx) + VOLTAGE_CHECK_PERIOD <= TimeNowMS() )
 						{	// only check voltage devices every 5 seconds
@@ -4397,6 +4398,7 @@ void CThread::HandleVSDPwrElectDevice( CMysql& myDB, modbus_t* ctx, const int id
 
 
 // analog voltage
+// JXK-D21 dc voltage sensor
 void CThread::HandleVoltageDevice( CMysql& myDB, modbus_t* ctx, const int idx, bool& bAllDead )
 {
 	int iChannel;
@@ -4406,7 +4408,10 @@ void CThread::HandleVoltageDevice( CMysql& myDB, modbus_t* ctx, const int idx, b
 	int iLoop;
 	int iRetry = 3;
 
-	addr = 0x00;
+	if ( m_pmyDevices->GetDeviceType(idx) == E_DT_JXKD21_VOLTAGE )
+		addr = 0x0E;
+	else
+		addr = 0x00;
 	for ( iLoop = 0; iLoop < iRetry; iLoop++ )
 	{
 		rc = modbus_read_registers( ctx, addr, m_pmyDevices->GetNumInputs(idx), m_pmyDevices->GetNewData(idx) );
@@ -5972,7 +5977,8 @@ void CThread::GetCameraSnapshots( CMysql& myDB, CCameraList& CameraList, const c
 				fputs( "\n", fp );
 				if ( szSaveDir == NULL )
 				{
-					snprintf( szCmd, sizeof(szCmd), "find %s -daystart -mtime 0 -name \"MDalarm*.mkv\" | wc -l > %s\n", CameraList.GetSnapshotCamera().GetDirectory(), szOutput2 );
+					snprintf( szCmd, sizeof(szCmd), "find %s -daystart -mtime 0 -name \"%s*.mkv\" | wc -l > %s\n", CameraList.GetSnapshotCamera().GetDirectory(), 
+						CameraList.GetSnapshotCamera().GetFilePrefix(), szOutput2 );
 					fputs( szCmd, fp );
 				}
 
@@ -6029,8 +6035,8 @@ void CThread::ReadCameraRecords( CMysql& myDB, CCameraList& CameraList )
 	LogMessage( E_MSG_DEBUG, "Reading camera list" );
 
 	// read from mysql
-	//                          0           1       2            3      4           5            6         7           8        9
-	if ( myDB.RunQuery( "SELECT ca_CameraNo,ca_Name,ca_IPAddress,ca_PTZ,ca_Encoding,ca_Directory,ca_UserId,ca_Password,ca_Model,ca_MJpeg "
+	//                          0           1       2            3      4           5            6         7           8        9        10
+	if ( myDB.RunQuery( "SELECT ca_CameraNo,ca_Name,ca_IPAddress,ca_PTZ,ca_Encoding,ca_Directory,ca_UserId,ca_Password,ca_Model,ca_MJpeg,ca_FilePrefix "
 			"FROM cameras order by ca_Name") != 0 )
 	{
 		LogMessage( E_MSG_ERROR, "RunQuery(%s) error: %s", myDB.GetQuery(), myDB.GetError() );
@@ -6050,6 +6056,7 @@ void CThread::ReadCameraRecords( CMysql& myDB, CCameraList& CameraList )
 			CameraList.GetCamera(i).SetPassword( (const char*)row[7] );
 			CameraList.GetCamera(i).SetModel( (const char*)row[8] );
 			CameraList.GetCamera(i).SetMJpeg( (const char*)row[9] );
+			CameraList.GetCamera(i).SetFilePrefix( (const char*)row[10] );
 			CameraList.AddCamera();
 
 			LogMessage( E_MSG_DEBUG, "CameraNo:%d, Name:%s, IPAddress:%s", CameraList.GetCamera(i).GetCameraNo(),

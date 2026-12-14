@@ -136,6 +136,7 @@ void CCamera::Init(bool bCtor)
 	m_szPassword[0] = '\0';
 	m_szModel[0] = '\0';
 	m_szMJpeg[0] = '\0';
+	m_szFilePrefix[0] = '\0';
 }
 
 void CCamera::SetCameraNo( const int iCameraNo )
@@ -196,6 +197,11 @@ void CCamera::SetModel( const char* szModel )
 void CCamera::SetMJpeg( const char* szMJpeg )
 {
 	snprintf( m_szMJpeg, sizeof(m_szMJpeg), "%s", szMJpeg );
+}
+
+void CCamera::SetFilePrefix( const char* szFilePrefix )
+{
+	snprintf( m_szFilePrefix, sizeof(m_szFilePrefix), "%s", szFilePrefix );
 }
 
 const int CCamera::GetCameraNo()
@@ -261,4 +267,8 @@ const char* CCamera::GetMJpeg()
 	return m_szMJpeg;
 }
 
+const char* CCamera::GetFilePrefix()
+{
+	return m_szFilePrefix;
+}
 

@@ -134,7 +134,9 @@ int main( int argc, char** argv )
 		printf( "                      12 HPT604 level sensor\n" );
 		printf( "                      13 HRS10 rain sensor\n" );
 		printf( "                      14 JXK-10 Current Sensor\n" );
-		printf( "                      15 CWT-DCVAM DC Voltage Acquisition Module\n" );
+		printf( "                      15 JXK-D21 DC Voltage Sensor\n" );
+		printf( "                      16 Digital Input devices (Eletechsup)\n" );
+		printf( "                      17 Digital Output devices (Eletechsup)\n" );
 		printf( "    optional   vsd_op: 1 forward\n");
 		printf( "                       2 backward\n");
 		printf( "                       3 forward jog\n");
@@ -265,9 +267,11 @@ int main( int argc, char** argv )
 // register 0x0004 2 bytes, address
 // register 0x0005 2 bytes, baud rate 0x30=4800, 0x60=9600, 0xC0=19200
 
-// CWT-DCVAM DC voltage - default address 0x01, 9600 baud
-// register 0x0010 2 bytes, lo = baud/parity 0x00=9600, 0x03=4800, 0x04=9600, 0x06=19200 (N parity)
-//                          hi = address 0x01 - 0xf0
+// Eletechsup digital output devices - default address 0x01, default baud 9600
+// register 0x0000-0x000f 2 bytes, 
+// register 0x00fd 2 bytes, address
+// register 0x00fe 2 bytes, baud rate, 2=4800, 3=9600, 4=19200, 8=factory reset (power cycle required)
+
 
 void SetNewAddress( modbus_t *ctx, int oldAddr, int newAddr, int oldBaud, int newBaud, int type, int vsdOperation )
 {
@@ -281,7 +285,7 @@ void SetNewAddress( modbus_t *ctx, int oldAddr, int newAddr, int oldBaud, int ne
 	int modBaudHPT604 = 0;
 	int modBaudHRS10 = 0;
 	int modBaudJXK10 = 0;
-	int modBaudCWT = 0;
+	int modBaudETSio = 0;
 	int reg;
 
 	// check the baud rate
@@ -298,7 +302,7 @@ void SetNewAddress( modbus_t *ctx, int oldAddr, int newAddr, int oldBaud, int ne
 		modBaudHPT604 = 2;
 		modBaudHRS10 = 1;
 		modBaudJXK10 = 0x30;
-		modBaudCWT = 0x03;
+		modBaudETSio = 2;
 		break;
 	case 9600:		// no baud rate change
 		modBaud = 2;
@@ -309,7 +313,7 @@ void SetNewAddress( modbus_t *ctx, int oldAddr, int newAddr, int oldBaud, int ne
 		modBaudHPT604 = 1;
 		modBaudHRS10 = 2;
 		modBaudJXK10 = 0x60;
-		modBaudCWT = 0x04;
+		modBaudETSio = 3;
 		break;
 	case 19200:
 		modBaud = 3;
@@ -320,7 +324,7 @@ void SetNewAddress( modbus_t *ctx, int oldAddr, int newAddr, int oldBaud, int ne
 		modBaudHPT604 = 0;
 		modBaudHRS10 = 3;
 		modBaudJXK10 = 0xc0;
-		modBaudCWT = 0x06;
+		modBaudETSio = 4;
 		break;
 	}
 
@@ -810,22 +814,20 @@ void SetNewAddress( modbus_t *ctx, int oldAddr, int newAddr, int oldBaud, int ne
 			}
 		}
 		else if ( type == 15 )
-		{	// CWT-DCVAM voltage
-
-			if ( newAddr != oldAddr || newBaud != oldBaud )
+		{	// 
+			if ( newAddr != oldAddr )
 			{
-				printf( "Setting new address 0x%02x -> 0x%02x, baud %d -> %d (%d)\n", oldAddr, newAddr, oldBaud, newBaud, modBaudCWT );
+				printf( "Setting new address 0x%02x -> 0x%02x\n", oldAddr, newAddr );
 
-				// CWT modbus address/baud is in register 0x0010
-				reg = 0x0010;
-				uint16_t uVal = modBaudCWT + (newAddr >> 8);
-				if ( modbus_write_register( ctx, reg, uVal ) == -1 )
+				// JXK-D21 modbus address is in register 0x0004
+				reg = 0x0004;
+				if ( modbus_write_register( ctx, reg, newAddr ) == -1 )
 				{
 					printf( "Error: modbus_write_register(0x%x) failed: %s\n", reg, modbus_strerror(errno) );
 				}
 				else
 				{
-					printf( "New slave address 0x%02x set, new baud %d set\n", newAddr, newBaud );
+					printf( "New slave address 0x%02x set\n", newAddr );
 
 					if ( modbus_set_slave( ctx, newAddr ) == -1 )
 					{
@@ -836,6 +838,63 @@ void SetNewAddress( modbus_t *ctx, int oldAddr, int newAddr, int oldBaud, int ne
 			else
 			{
 				printf( "Warning: skip setting module address\n" );
+			}
+
+			if ( newBaud != oldBaud )
+			{
+				printf( "Setting new baud rate %d -> %d (%d)\n", oldBaud, newBaud, modBaudJXK10 );
+
+				reg = 0x0005;
+				if ( modbus_write_register( ctx, reg, modBaudJXK10 ) == -1 )
+				{
+					printf( "Error: modbus_write_register(0x%x) failed: %s\n", reg, modbus_strerror(errno) );
+				}
+				else
+				{
+					printf( "New baud rate %d set\n", newBaud );
+				}
+			}
+		}
+		else if ( type == 16 || type == 17 )
+		{	// eletechsup digital io
+			if ( newAddr != oldAddr )
+			{
+				printf( "Setting new address 0x%02x -> 0x%02x\n", oldAddr, newAddr );
+
+				// modbus address is in register 0x00fd
+				reg = 0x00fd;
+				if ( modbus_write_register( ctx, reg, newAddr ) == -1 )
+				{
+					printf( "Error: modbus_write_register(0x%x) failed: %s\n", reg, modbus_strerror(errno) );
+				}
+				else
+				{
+					printf( "New slave address 0x%02x set\n", newAddr );
+
+					if ( modbus_set_slave( ctx, newAddr ) == -1 )
+					{
+						printf( "Error: modbus_set_slave(%d) failed: %s\n", newAddr, modbus_strerror(errno) );
+					}
+				}
+			}
+			else
+			{
+				printf( "Warning: skip setting module address\n" );
+			}
+
+			if ( newBaud != oldBaud )
+			{
+				printf( "Setting new baud rate %d -> %d (%d)\n", oldBaud, newBaud, modBaudETSio );
+
+				reg = 0x00fe;
+				if ( modbus_write_register( ctx, reg, modBaudETSio ) == -1 )
+				{
+					printf( "Error: modbus_write_register(0x%x) failed: %s\n", reg, modbus_strerror(errno) );
+				}
+				else
+				{
+					printf( "New baud rate %d set, power cycle required\n", newBaud );
+				}
 			}
 		}
 		else
@@ -853,8 +912,9 @@ void ReadData( modbus_t *ctx, int newAddr, int newBaud, int type, int vsdOperati
 	int addr;
 	int iLen = 8;
 
-	if ( type == 0 )
-	{
+	if ( type == 0 || type == 16 )
+	{	// wellprod digital input
+		// eletechsup digital input
 		printf( "Setting slave addr to %d\n", newAddr );
 		if ( modbus_set_slave( ctx, newAddr ) == -1 )
 		{
@@ -887,8 +947,9 @@ void ReadData( modbus_t *ctx, int newAddr, int newBaud, int type, int vsdOperati
 			printf ( "\n" );
 		}
 	}
-	else if ( type == 1 )
-	{	// output
+	else if ( type == 1 || type == 17 )
+	{	// wellpro digital output
+		// eletechsup digital output
 		printf( "Setting slave addr to %d\n", newAddr );
 		if ( modbus_set_slave( ctx, newAddr ) == -1 )
 		{
@@ -1625,6 +1686,18 @@ void ReadData( modbus_t *ctx, int newAddr, int newBaud, int type, int vsdOperati
 		iLen = 2;
 		uint16_t ulInputs[iLen];
 
+		// read address and baud rate
+		addr = 0x0004;
+		rc = modbus_read_registers( ctx, addr, iLen, ulInputs );
+		if ( rc == -1 )
+		{
+			printf( "Error: modbus_read_registers() failed: %s\n", modbus_strerror(errno) );
+		}
+		else
+		{
+			printf( "Read registers: Address 0x%02x (%d), Baud 0x%02x (%d)\n", ulInputs[0], ulInputs[0], ulInputs[1], ulInputs[1] );
+		}
+
 		iLen = 1;
 		addr = 0x000E;	// current x 100
 		rc = modbus_read_registers( ctx, addr, iLen, ulInputs );
@@ -1641,18 +1714,18 @@ void ReadData( modbus_t *ctx, int newAddr, int newBaud, int type, int vsdOperati
 
 	}
 	else if ( type == 15 )
-	{	// CWT-DCVAM voltage sensor
+	{	// JXK-D21 DC voltage sensor
 		printf( "Setting slave addr to %d\n", newAddr );
 		if ( modbus_set_slave( ctx, newAddr ) == -1 )
 		{
 			printf( "Error: modbus_set_slave(%d) failed: %s\n", newAddr, modbus_strerror(errno) );
 		}
 
-		iLen = 16;
-		uint16_t ulInputs[iLen];
-
 		iLen = 1;
-		addr = 0x0000;	// voltage x 100
+		uint16_t ulInputs[iLen];
+		
+		// read address and baud rate
+		addr = 0x0004;
 		rc = modbus_read_registers( ctx, addr, iLen, ulInputs );
 		if ( rc == -1 )
 		{
@@ -1660,9 +1733,21 @@ void ReadData( modbus_t *ctx, int newAddr, int newBaud, int type, int vsdOperati
 		}
 		else
 		{
-			printf( "Read registers: 0x%02x 0x%02x 0x%02x 0x%02x(decimal)\n", ulInputs[0], ulInputs[1], ulInputs[2], ulInputs[3] );
+			printf( "Read registers: Address 0x%02x (%d), Baud 0x%02x (%d)\n", ulInputs[0], ulInputs[0], ulInputs[1], ulInputs[1] );
+		}
+	
+		iLen = 1;
+		addr = 0x000E;	// voltage x 100
+		rc = modbus_read_registers( ctx, addr, iLen, ulInputs );
+		if ( rc == -1 )
+		{
+			printf( "Error: modbus_read_registers() failed: %s\n", modbus_strerror(errno) );
+		}
+		else
+		{
+			printf( "Read registers: 0x%02x (decimal)\n", ulInputs[0] );
 
-			printf( "Voltage %.2f V, %.2f V, %.2f V, %.2f V,\n", (double)ulInputs[0] / 100, (double)ulInputs[1] / 100, (double)ulInputs[2] / 100, (double)ulInputs[3] / 100 );
+			printf( "Voltage %.2f V,\n", (double)ulInputs[0] / 100 );
 		}
 
 	}
